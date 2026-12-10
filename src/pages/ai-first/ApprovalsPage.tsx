@@ -19,7 +19,9 @@ export default function ApprovalsPage() {
   const setProfile = useAiFirstStore((s) => s.setProfile);
   const GOAL = useGoal();
   const launch: Approval = { id: "launch-151", title: `Launch: ${SIZE_TEST.name}`, askedBy: "meera", changes: "Mobile product pages · 50% · about 11 days", risk: "Low", caseId: SIZE_TEST.caseId, kind: "Test launch", check: "Pre-launch check 6 of 6 pass" };
-  const all = testStage && testStage !== "draft" ? [launch, ...APPROVALS] : APPROVALS;
+  const chatgptDraft = useAiFirstStore((s) => s.chatgptDraft);
+  const fromChatgpt: Approval = { id: "launch-148", title: "Launch: Search: show close matches", askedBy: "rahul", changes: "All visitors who search · 50% · about 9 days · drafted in ChatGPT", risk: "Low", caseId: "148", kind: "Test launch", check: "Pre-launch check 6 of 6 pass" };
+  const all = [...(testStage && testStage !== "draft" ? [launch] : []), ...(chatgptDraft ? [fromChatgpt] : []), ...APPROVALS];
   const decide = (id: string, d: "approved" | "declined") => {
     decideStatic(id, d);
     if (id === "a3" && d === "approved") {

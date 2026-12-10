@@ -44,7 +44,8 @@ export default function TodayPage() {
   const fixStage = useAiFirstStore((s) => s.fixStage);
   const testStage = useAiFirstStore((s) => s.testStage);
   const t151 = testStage[SIZE_TEST.caseId];
-  const waiting = APPROVALS.filter((a) => !approvals[a.id]).length + (t151 === "pending" && !approvals["launch-151"] ? 1 : 0);
+  const chatgptDraft = useAiFirstStore((s) => s.chatgptDraft);
+  const waiting = APPROVALS.filter((a) => !approvals[a.id]).length + (t151 === "pending" && !approvals["launch-151"] ? 1 : 0) + (chatgptDraft && !approvals["launch-148"] ? 1 : 0);
   const resultFinding: Finding = { id: "f-result", kind: "Result", title: "Size-label test won: +9.8% purchase conversion", body: "Variation B wins on mobile (+14%); desktop is flat. Average order value held, so the guardrail passed.", impact: "+₹2.1L / week if rolled out", caseId: SIZE_TEST.caseId, primary: "Review result", evidence: SIZE_TEST.result.evidence };
   const handled = (f: Finding) => (f.id === "f0" && fixStage["158"]) || (f.id === "f1" && t151 && t151 !== "draft");
   const visible = [...(t151 === "result" ? [resultFinding] : []), ...TODAY_FINDINGS.filter((f) => !handled(f))].filter((f) => !dismissed[f.id]);
@@ -58,11 +59,14 @@ export default function TodayPage() {
       subtitle={`Wingz found ${visible.length} things worth your attention since yesterday. Ranked by how much they move your goal.`}
       actions={
         <>
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/prototype">Prototype guide</Link>
+          </Button>
           <Button variant="outline" size="sm" asChild>
             <Link to="/home/approvals">Approvals ({waiting})</Link>
           </Button>
           <Button variant="outline" size="sm" asChild>
-            <Link to="/wingz/chat">Ask Wingz</Link>
+            <Link to="/wingz/ask">Ask Wingz</Link>
           </Button>
         </>
       }
@@ -166,7 +170,7 @@ export default function TodayPage() {
                   <Link to={f.id === "f-result" ? `/web-experiment/result/${f.caseId}` : f.caseId ? `/home/cases/${f.caseId}` : "/web-experiment"}>{f.primary}</Link>
                 </Button>
                 <Button size="sm" variant="ghost" asChild>
-                  <Link to="/wingz/chat">Ask why</Link>
+                  <Link to="/wingz/ask">Ask why</Link>
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -215,7 +219,7 @@ export default function TodayPage() {
             <div className="flex flex-col items-start gap-1">
               {["Which page loses the most money on mobile?", "What changed after release 4.12?"].map((q) => (
                 <Button key={q} variant="link" size="sm" asChild>
-                  <Link to="/wingz/chat">{q}</Link>
+                  <Link to="/wingz/ask">{q}</Link>
                 </Button>
               ))}
             </div>

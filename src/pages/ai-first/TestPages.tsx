@@ -213,7 +213,7 @@ export function TestResultPage() {
               Keep running
             </Button>
             <Button size="sm" variant="ghost" asChild>
-              <Link to="/wingz/chat">Ask why</Link>
+              <Link to="/wingz/ask">Ask why</Link>
             </Button>
           </div>
         </WingzCard>

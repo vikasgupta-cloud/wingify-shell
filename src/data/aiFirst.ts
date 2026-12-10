@@ -422,3 +422,68 @@ export const WINGZ_QUESTIONS = [
     profileLabel: "Key pages for UAE",
   },
 ];
+
+/* ---------- Flow 4: Ask ---------- */
+export const ASK_SCRIPT = {
+  question: "Why did revenue dip on Tuesday?",
+  clarify: { prompt: "Which Tuesday do you mean?", options: ["Tuesday, 25 Nov", "Tuesday, 2 Dec"], pick: "Tuesday, 25 Nov" },
+  checked: ["Analytics", "Recordings", "Release calendar", "Business profile"],
+  headline: "Revenue fell 6% on Tuesday, 25 Nov. Most of it came from mobile checkout.",
+  body: "Two things happened. Release 4.12 broke coupon validation on Android (Case #142, now fixed). A payment-provider outage also lasted 40 minutes that afternoon and has recovered. Compared against the post-Diwali baseline, since your Diwali sale ended 10 Nov.",
+  sources: ["Analytics · revenue by device", "Recordings · 4,200 coupon errors", "Payment logs · 40 min outage"],
+  evidence: { kind: "Measured", sources: ["Analytics", "Recordings", "Payment logs"], confidence: "high", asOf: "26 Nov, 9:12 AM" } as Evidence,
+  followUps: ["How much did the outage cost?", "Is desktop affected at all?", "Show me sessions with the coupon error"],
+  followUpAnswers: {
+    "How much did the outage cost?": "About ₹22,000 in the 40 minutes, estimated from the same hour on the previous four Tuesdays.",
+    "Is desktop affected at all?": "No. Desktop revenue on 25 Nov was within 1% of the baseline.",
+    "Show me sessions with the coupon error": "4,200 sessions match. The first five are in Session recordings, filtered to \"coupon error\" on Android.",
+  } as Record<string, string>,
+};
+
+export type WatchItem = { id: string; metric: string; scope: string; now: string; change: string; threshold: string; series: number[] };
+export const WATCHLIST: WatchItem[] = [
+  { id: "w1", metric: "Revenue per visitor", scope: "All traffic", now: "₹41.2", change: "−3% vs last week", threshold: "Alert if it drops more than 5% in a day", series: [44, 43, 45, 44, 42, 41, 41] },
+  { id: "w2", metric: "Mobile purchase conversion", scope: "Mobile", now: "1.38%", change: "+10% since 28 Nov", threshold: "Alert if below 1.3%", series: [1.4, 1.25, 1.26, 1.3, 1.36, 1.38, 1.38] },
+];
+
+export const TEAM_ACTIVITY: { who: string; when: string; text: string; caseId?: string }[] = [
+  { who: "meera", when: "Today, 10:20 AM", text: "Sent \"Size labels on product images\" for approval", caseId: "151" },
+  { who: "rahul", when: "Today, 9:55 AM", text: "Asked Wingz in ChatGPT: \"Which searches return nothing?\"" },
+  { who: "kabir", when: "Yesterday, 6:10 PM", text: "Replied in Slack on Case #142: fix 4.12.1 is live", caseId: "142" },
+  { who: "priya", when: "Yesterday, 11:02 AM", text: "Corrected Wingz: \"Diwali dips are expected\" (all answers)" },
+  { who: "wingz", when: "Yesterday, 9:00 AM", text: "Sent the daily brief to 3 people" },
+];
+
+/* ---------- Flow 9: notifications ---------- */
+export const NOTIFICATION_TYPES = [
+  { id: "n1", label: "Problems above your limit", channel: "Slack, right away", on: true },
+  { id: "n2", label: "Test results ready", channel: "Slack, right away", on: true },
+  { id: "n3", label: "Approvals waiting for you", channel: "Slack and email", on: true },
+  { id: "n4", label: "Smaller changes and opportunities", channel: "Daily brief", on: true },
+  { id: "n5", label: "What Wingz did on its own", channel: "Daily brief and weekly email", on: true },
+  { id: "n6", label: "Teammates mention you", channel: "Slack", on: true },
+];
+
+/* ---------- Flow 11: website overlay ---------- */
+export type OverlaySpot = { id: string; label: string; money: string; tone: "risk" | "upside" | "ok"; top: string; left: string; width: string; height: string; story: string[]; caseId?: string };
+export const OVERLAY_SPOTS: OverlaySpot[] = [
+  { id: "o1", label: "Size picker", money: "−₹1.2L / week", tone: "risk", top: "50%", left: "56%", width: "36%", height: "10%", caseId: "151", story: ["Tapped by 64% of mobile visitors; 3× more taps on unlabelled sizes", "612 sessions open the size guide and close it within 3 s", "8 of 10 AI agent sessions stop here", "Survey: \"Couldn't see which size I picked\" (41 answers)"] },
+  { id: "o2", label: "Add to cart", money: "Healthy", tone: "ok", top: "64%", left: "56%", width: "36%", height: "8%", story: ["9.1% → 8.5% on mobile since 18 Nov (follows the size picker)", "No errors or rage taps on the button itself"] },
+  { id: "o3", label: "Free-shipping offer", money: "+₹40K / week upside", tone: "upside", top: "84%", left: "6%", width: "88%", height: "8%", story: ["Only 28% of mobile visitors scroll this far", "Visitors who see it convert 22% more"] },
+  { id: "o4", label: "Product images", money: "Healthy", tone: "ok", top: "14%", left: "6%", width: "44%", height: "62%", story: ["Most viewed element on the page; swipes on mobile are normal"] },
+];
+
+/* ---------- Flow 16: AI agent visitors ---------- */
+export const AGENTS = [
+  { name: "ChatGPT agent", share: "1.4%", sessions: "4,120", verified: true, outcome: "Stops at size picker (8 of 10)" },
+  { name: "Perplexity Comet", share: "0.8%", sessions: "2,310", verified: true, outcome: "Reaches cart, can't apply coupons" },
+  { name: "Gemini in Chrome", share: "0.5%", sessions: "1,480", verified: false, outcome: "Mostly browsing" },
+  { name: "Other or unknown agents", share: "0.3%", sessions: "960", verified: false, outcome: "—" },
+];
+export const READINESS = [
+  { check: "Products can be read without JavaScript", pass: true },
+  { check: "Size and colour can be picked by an agent", pass: false },
+  { check: "Prices and stock are in structured data", pass: true },
+  { check: "Checkout works without a pop-up", pass: true },
+  { check: "Coupon field is labelled", pass: false },
+];

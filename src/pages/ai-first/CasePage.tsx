@@ -264,6 +264,7 @@ export default function CasePage() {
   const allComments = useAiFirstStore((s) => s.comments);
   const comments = allComments[caseId] ?? [];
   const addComment = useAiFirstStore((s) => s.addComment);
+  const log = useAiFirstStore((s) => s.log);
   const [comment, setComment] = useState("");
   const [askOpen, setAskOpen] = useState(false);
 
@@ -357,17 +358,27 @@ export default function CasePage() {
                 <p className="text-xs text-muted-foreground">
                   {personName(d.who)} · {d.when}
                 </p>
-                <p className="text-sm text-foreground">{d.text}</p>
+                <p className={d.who === "wingz" ? "rounded-md bg-highlight-bg p-3 text-sm text-foreground" : "text-sm text-foreground"}>
+                  {d.text.split(/(@[A-Za-z]+(?: [A-Z]\.)?)/g).map((part, k) => (part.startsWith("@") ? <span key={k} className="font-semibold">{part}</span> : part))}
+                </p>
               </div>
             ))}
-            <Textarea placeholder="Add a comment or @mention a teammate…" value={comment} onChange={(e) => setComment(e.target.value)} />
+            <Textarea placeholder="Add a comment, @mention a teammate (@Meera, @Kabir) or ask @Wingz…" value={comment} onChange={(e) => setComment(e.target.value)} />
+            <p className="text-xs text-muted-foreground">People you @mention get it in Slack. Replies from Slack show up here.</p>
             <div className="flex gap-2">
               <Button
                 size="sm"
                 variant="outline"
                 disabled={!comment.trim()}
                 onClick={() => {
-                  addComment(c.id, comment.trim());
+                  const t = comment.trim();
+                  addComment(c.id, t);
+                  const m = t.match(/@(Meera|Kabir|Rahul|Arjun)/i);
+                  if (m) log(`Mentioned ${m[1]} on Case #${c.number}; sent to them in Slack`);
+                  if (/@wingz/i.test(t)) {
+                    const hit = c.ask?.[0];
+                    addComment(c.id, hit ? `${hit.a} (Answered from this case's evidence.)` : "I checked this case's evidence: the signals agree, and nothing new has come in since it opened.", "wingz");
+                  }
                   setComment("");
                 }}
               >

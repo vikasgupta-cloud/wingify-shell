@@ -35,6 +35,22 @@ import { ActivityPage, AutonomyPage, LearnedPage } from "../pages/ai-first/Wingz
 import StartPageRedirect from "../pages/ai-first/StartPageRedirect";
 import { TestResultPage, TestReviewPage } from "../pages/ai-first/TestPages";
 import WelcomePage from "../pages/ai-first/WelcomePage";
+import { AiAccessPage, ChatgptMockPage, SlackMockPage } from "../pages/ai-first/OutsidePages";
+import { EdgeStatesPage, PrototypeGuidePage } from "../pages/ai-first/GuidePages";
+import {
+  AnalyticsStrip,
+  FlagRolloutStrip,
+  HeatmapsStrip,
+  PlanStrip,
+  RecordingsStrip,
+  SegmentsStrip,
+  SurveysStrip,
+  WebExperimentationStrip,
+  withWingz,
+} from "../components/ai-first/ProductStrips";
+import { AskPage, TeamActivityPage, WatchlistPage } from "../pages/ai-first/AskPages";
+import { NotificationsPage, WeeklyReviewPage } from "../pages/ai-first/NotifyPages";
+import { AgentVisitorsPage, WebsiteOverlayPage } from "../pages/ai-first/InsightsPages";
 import WebExperimentation from "../pages/WebExperimentation";
 import ConfigPage from "../pages/config/ConfigPage";
 import ReportsPage from "../pages/reports/ReportsPage";
@@ -139,32 +155,37 @@ const PAGES: Partial<Record<string, ComponentType>> = {
   "/home/approvals": ApprovalsPage,
   "/home/goals": GoalsPage,
   "/home/business-profile": BusinessProfilePage,
+  "/home/watchlist": WatchlistPage,
+  "/home/weekly-review": WeeklyReviewPage,
+  "/home/team-activity": TeamActivityPage,
+  "/insights/website-overlay": WebsiteOverlayPage,
+  "/insights/ai-agents": AgentVisitorsPage,
   "/home/dashboard": DashboardPage,
   "/home/get-started": GetStartedPage,
-  "/web-experiment": WebExperimentation,
+  "/web-experiment": withWingz(WebExperimentation, WebExperimentationStrip),
   "/personalize": PersonalizePage,
-  "/insights/session-recordings": SessionRecordingsPage,
-  "/insights/heatmaps": HeatmapsPage,
-  "/pulse/surveys": SurveysPage,
+  "/insights/session-recordings": withWingz(SessionRecordingsPage, RecordingsStrip),
+  "/insights/heatmaps": withWingz(HeatmapsPage, HeatmapsStrip),
+  "/pulse/surveys": withWingz(SurveysPage, SurveysStrip),
   "/pulse/concept-test": ConceptTestPage,
   "/feature-management/feature-flags": FeatureFlagsPage,
   "/feature-management/environments": EnvironmentsPage,
   "/feature-management/mutually-exclusive-groups": ExclusiveGroupsPage,
-  "/feature-management/flag-rollout": FlagRolloutPage,
+  "/feature-management/flag-rollout": withWingz(FlagRolloutPage, FlagRolloutStrip),
   "/feature-management/flag-testing": FlagTestingPage,
   "/feature-management/flag-multivariate": FlagMultivariatePage,
   "/feature-management/flag-personalize": FlagPersonalizePage,
   "/feature-management/tech-debt": TechDebtPage,
   "/data-360/attributes": AttributesPage,
   "/data-360/events": EventsPage,
-  "/data-360/segments": SegmentsPage,
+  "/data-360/segments": withWingz(SegmentsPage, SegmentsStrip),
   "/data-360/metrics": MetricsPage,
   "/commerce/catalog": CatalogPage,
   [`${COMMERCE_BASE}/search/configuration`]: SearchConfigurationPage,
   "/commerce/recommendation": RecommendationPage,
-  "/analytics/overview": AnalyticsOverviewPage,
+  "/analytics/overview": withWingz(AnalyticsOverviewPage, AnalyticsStrip),
   "/analytics/browse": AnalyticsBrowsePage,
-  "/plan/observations": PlanObservationsPage,
+  "/plan/observations": withWingz(PlanObservationsPage, PlanStrip),
   "/plan/hypotheses": PlanHypothesesPage,
   "/plan/ideas": PlanIdeasPage,
 };
@@ -540,6 +561,10 @@ export const router = createBrowserRouter([
   // intro modals render.
   // AI-first onboarding: welcome screen after sign-up, without the app chrome (as in app-v3).
   { path: "/welcome", element: <WelcomePage /> },
+  { path: "/prototype", element: <PrototypeGuidePage /> },
+  { path: "/prototype/edge-states", element: <EdgeStatesPage /> },
+  { path: "/prototype/slack", element: <SlackMockPage /> },
+  { path: "/prototype/chatgpt", element: <ChatgptMockPage /> },
   { path: "/shopify-app", element: <Navigate to="/shopify-app/admin" replace /> },
   { path: "/shopify-app/admin", element: <ShopifyAdminHomePage /> },
   { path: "/shopify-app/marketplace", element: <ShopifyMarketplacePage /> },
@@ -637,6 +662,9 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/wingz/chat" replace /> },
           { path: "chat", element: <WingzChatPage /> },
           { path: "learned", element: <LearnedPage /> },
+          { path: "ask", element: <AskPage /> },
+          { path: "notifications", element: <NotificationsPage /> },
+          { path: "ai-access", element: <AiAccessPage /> },
           { path: "autonomy", element: <AutonomyPage /> },
           { path: "activity", element: <ActivityPage /> },
           { path: "agents", element: <WingzAgentsPage /> },

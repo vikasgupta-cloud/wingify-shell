@@ -36,13 +36,23 @@ type AiFirstState = {
   extraGoals: GoalEdit[];
   /** Flow 13: the autonomy suggestion was answered. */
   autonomySuggestion: "open" | "allowed" | "notNow";
+  /** Flow 4: pinned metrics, flow 9: notification settings, flow 16: agent fix stage. */
+  pinned: string[];
+  watchAlert: boolean;
+  notif: Record<string, boolean>;
+  notifPrefs: { briefTime: string; limit: string; quiet: string; channel: string };
+  agentFix: "none" | "sent" | "shipped";
+  /** Flows 7, 14, 15: Slack thread, connected assistants, test drafted in ChatGPT. */
+  slack: { asked: boolean; fixSent: boolean; replied: boolean };
+  chatgptConnected: boolean;
+  chatgptDraft: boolean;
   setStartPage: (p: StartPage) => void;
   dismissFinding: (id: string, reason: string) => void;
   decideApproval: (id: string, d: "approved" | "declined") => void;
   decideCase: (id: string, text: string) => void;
   setFixStage: (id: string, stage: FixStage) => void;
   setTestStage: (id: string, stage: TestStage) => void;
-  addComment: (caseId: string, text: string) => void;
+  addComment: (caseId: string, text: string, who?: string) => void;
   removeLearning: (id: string) => void;
   addLearning: (l: Learning) => void;
   log: (text: string, who?: string, undo?: boolean) => void;
@@ -56,6 +66,14 @@ type AiFirstState = {
   saveGoal: (g: GoalEdit) => void;
   addGoal: (g: GoalEdit) => void;
   setAutonomySuggestion: (v: "open" | "allowed" | "notNow") => void;
+  pin: (id: string) => void;
+  setWatchAlert: (v: boolean) => void;
+  setNotif: (id: string, on: boolean) => void;
+  setNotifPrefs: (p: Partial<{ briefTime: string; limit: string; quiet: string; channel: string }>) => void;
+  setAgentFix: (v: "none" | "sent" | "shipped") => void;
+  setSlack: (p: Partial<{ asked: boolean; fixSent: boolean; replied: boolean }>) => void;
+  setChatgptConnected: (v: boolean) => void;
+  setChatgptDraft: (v: boolean) => void;
   reset: () => void;
 };
 
@@ -82,6 +100,14 @@ const initial = {
   goal: null as GoalEdit | null,
   extraGoals: [] as GoalEdit[],
   autonomySuggestion: "open" as "open" | "allowed" | "notNow",
+  pinned: ["w1", "w2"] as string[],
+  watchAlert: false,
+  notif: {} as Record<string, boolean>,
+  notifPrefs: { briefTime: "9:00 AM", limit: "₹50,000 a week", quiet: "8 PM – 8 AM", channel: "Slack" },
+  agentFix: "none" as "none" | "sent" | "shipped",
+  slack: { asked: false, fixSent: false, replied: false },
+  chatgptConnected: false,
+  chatgptDraft: false,
 };
 
 export const useAiFirstStore = create<AiFirstState>()(
@@ -94,8 +120,8 @@ export const useAiFirstStore = create<AiFirstState>()(
       decideCase: (id, text) => set((s) => ({ caseDecisions: { ...s.caseDecisions, [id]: text } })),
       setFixStage: (id, stage) => set((s) => ({ fixStage: { ...s.fixStage, [id]: stage } })),
       setTestStage: (id, stage) => set((s) => ({ testStage: { ...s.testStage, [id]: stage } })),
-      addComment: (caseId, text) =>
-        set((s) => ({ comments: { ...s.comments, [caseId]: [...(s.comments[caseId] ?? []), { who: "priya", when: "Just now", text }] } })),
+      addComment: (caseId, text, who = "priya") =>
+        set((s) => ({ comments: { ...s.comments, [caseId]: [...(s.comments[caseId] ?? []), { who, when: "Just now", text }] } })),
       removeLearning: (id) => set((s) => ({ removedLearnings: [...s.removedLearnings, id] })),
       addLearning: (l) => set((s) => ({ addedLearnings: [...s.addedLearnings.filter((x) => x.id !== l.id), l] })),
       log: (text, who = "priya", undo = false) =>
@@ -110,9 +136,17 @@ export const useAiFirstStore = create<AiFirstState>()(
       saveGoal: (goal) => set({ goal }),
       addGoal: (g) => set((s) => ({ extraGoals: [...s.extraGoals, g] })),
       setAutonomySuggestion: (autonomySuggestion) => set({ autonomySuggestion }),
+      pin: (id) => set((s) => ({ pinned: s.pinned.includes(id) ? s.pinned : [...s.pinned, id] })),
+      setWatchAlert: (watchAlert) => set({ watchAlert }),
+      setNotif: (id, on) => set((s) => ({ notif: { ...s.notif, [id]: on } })),
+      setNotifPrefs: (p) => set((s) => ({ notifPrefs: { ...s.notifPrefs, ...p } })),
+      setAgentFix: (agentFix) => set({ agentFix }),
+      setSlack: (p) => set((s) => ({ slack: { ...s.slack, ...p } })),
+      setChatgptConnected: (chatgptConnected) => set({ chatgptConnected }),
+      setChatgptDraft: (chatgptDraft) => set({ chatgptDraft }),
       reset: () => set(initial),
     }),
-    { name: "wingify-ai-first-v3" }
+    { name: "wingify-ai-first-v4" }
   )
 );
 

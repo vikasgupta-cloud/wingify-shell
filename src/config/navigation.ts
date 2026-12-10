@@ -18,6 +18,9 @@
 import type { LucideIcon } from "@/components/icons/protoLucide";
 import {
   Home,
+  CalendarCheck,
+  Plug,
+  Bell,
   Sun,
   Files,
   CheckCircle2,
@@ -301,6 +304,9 @@ export const NAV: NavItem[] = [
       { label: "Approvals", path: "/home/approvals", icon: CheckCircle2, hideCreate: true },
       { label: "Goals", path: "/home/goals", icon: Target, hideCreate: true },
       { label: "Business profile", path: "/home/business-profile", icon: Building2, hideCreate: true },
+      { label: "Watchlist", path: "/home/watchlist", icon: Eye, hideCreate: true },
+      { label: "Weekly review", path: "/home/weekly-review", icon: CalendarCheck, hideCreate: true },
+      { label: "Team activity", path: "/home/team-activity", icon: Users, hideCreate: true },
     ]},
     { heading: "Overview", items: [
       { label: "Dashboard", path: "/home/dashboard", icon: LayoutGrid, hideCreate: true },
@@ -317,11 +323,16 @@ export const NAV: NavItem[] = [
     group: 1,
     hideCreate: true,
     sections: [
-    { heading: "Assistant", items: [{ label: "Ask", path: "/wingz/chat", icon: MessageSquare, hideCreate: true }]},
+    { heading: "Assistant", items: [
+      { label: "Ask", path: "/wingz/ask", icon: Sparkles, hideCreate: true },
+      { label: "Chat", path: "/wingz/chat", icon: MessageSquare, hideCreate: true },
+    ]},
     { heading: "Trust", items: [
       { label: "What Wingz has learned", path: "/wingz/learned", icon: BookOpen, hideCreate: true },
       { label: "Autonomy", path: "/wingz/autonomy", icon: Shield, hideCreate: true },
       { label: "Activity", path: "/wingz/activity", icon: History, hideCreate: true },
+      { label: "Notifications", path: "/wingz/notifications", icon: Bell, hideCreate: true },
+      { label: "AI assistant access", path: "/wingz/ai-access", icon: Plug, hideCreate: true },
     ]},
     { heading: "Automation", items: [
       { label: "Agents", path: "/wingz/agents", icon: Bot },
@@ -480,6 +491,8 @@ export const NAV: NavItem[] = [
           icon: MousePointerClick,
           items: [
             { label: "Dashboard", path: "/insights/dashboard", icon: LayoutGrid, hideCreate: true },
+            { label: "Website overlay", path: "/insights/website-overlay", icon: Eye, hideCreate: true },
+            { label: "AI agent visitors", path: "/insights/ai-agents", icon: Bot, hideCreate: true },
             { label: "Heatmaps", path: "/insights/heatmaps", icon: Flame, hideCreate: true },
             {
               label: "Session Recordings",
@@ -740,6 +753,8 @@ export const NAV: NavItem[] = [
     sections: [
     { items: [{ label: "Dashboard", path: "/insights/dashboard", hideCreate: true }]},
     { items: [
+      { label: "Website overlay", path: "/insights/website-overlay", hideCreate: true },
+      { label: "AI agent visitors", path: "/insights/ai-agents", hideCreate: true },
       { label: "Heatmaps", path: "/insights/heatmaps", hideCreate: true },
       {
         label: "Session Recordings",
