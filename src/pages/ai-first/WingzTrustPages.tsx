@@ -10,7 +10,8 @@ import { AiPage, PlainCard, SectionTitle } from "@/components/ai-first/parts";
 export function LearnedPage() {
   const removed = useAiFirstStore((s) => s.removedLearnings);
   const remove = useAiFirstStore((s) => s.removeLearning);
-  const items = LEARNINGS.filter((l) => !removed.includes(l.id));
+  const added = useAiFirstStore((s) => s.addedLearnings);
+  const items = [...added, ...LEARNINGS].filter((l) => !removed.includes(l.id));
   return (
     <AiPage
       title="What Wingz has learned"
@@ -88,12 +89,22 @@ export function AutonomyPage() {
 export function ActivityPage() {
   const undone = useAiFirstStore((s) => s.undone);
   const undo = useAiFirstStore((s) => s.undo);
+  const added = useAiFirstStore((s) => s.addedActivity);
+  const reset = useAiFirstStore((s) => s.reset);
   return (
-    <AiPage title="Activity" subtitle="Everything Wingz did, and what people did through AI assistants. Reversible actions can be undone for 30 days.">
+    <AiPage
+      title="Activity"
+      subtitle="Everything Wingz did, and what people did through AI assistants. Reversible actions can be undone for 30 days."
+      actions={
+        <Button size="sm" variant="ghost" onClick={reset}>
+          Reset prototype demo
+        </Button>
+      }
+    >
       <PlainCard>
         <SectionTitle>This month</SectionTitle>
         <div className="divide-y divide-border">
-          {ACTIVITY.map((a) => (
+          {[...added, ...ACTIVITY].map((a) => (
             <div key={a.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
               <div className="space-y-1">
                 <p className="text-sm text-foreground">{a.text}</p>

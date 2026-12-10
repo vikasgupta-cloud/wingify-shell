@@ -33,7 +33,7 @@ export const GOAL = {
   estimatedLift: "+0.03 to +0.06 pts",
 };
 
-export type CaseStatus = "Needs a decision" | "Testing" | "Fix in progress" | "Watching" | "Closed";
+export type CaseStatus = "Needs a decision" | "Waiting for approval" | "Testing" | "Fix in progress" | "Watching" | "Closed";
 
 export type CaseStep = { date: string; text: string; who?: string };
 
@@ -63,9 +63,54 @@ export type Case = {
   linkedTest?: { name: string; path: string; status: string };
   timeline: CaseStep[];
   discussion: { who: string; when: string; text: string }[];
+  /** Suggested questions with Wingz answers, for the Ask panel inside the case. */
+  ask?: { q: string; a: string }[];
+  /** Bug cases: what the fix task says and how Wingz verifies it. */
+  fix?: { task: string; to: string; verify: string; recovered: string };
 };
 
 export const CASES: Case[] = [
+  {
+    id: "158",
+    number: 158,
+    title: "Payment page doesn't load on Safari 17 after release 4.13",
+    area: "Checkout",
+    owner: "priya",
+    status: "Needs a decision",
+    impact: "₹2.4L / week",
+    impactKind: "risk",
+    confidence: "high",
+    opened: "Today, 9:12 AM",
+    summary: "Since release 4.13 at 8:30 AM, the payment step shows a blank page on Safari 17 (iPhone and Mac). 31% of today's checkouts use Safari 17.",
+    whatHappened: "Purchase conversion on Safari 17 fell from 2.3% to 0.4% within an hour of release 4.13. Other browsers are unchanged.",
+    evidence: [
+      { source: "Analytics", text: "Safari 17 purchase conversion 2.3% → 0.4% since 8:30 AM" },
+      { source: "Recordings", text: "1,140 sessions: payment page stays blank after \"Continue to payment\"" },
+      { source: "Errors", text: "\"Unexpected token\" in checkout-pay.js on Safari 17 only" },
+      { source: "Release calendar", text: "Release 4.13 went out at 8:30 AM" },
+    ],
+    why: ["Timing matches release 4.13 to the minute", "Only Safari 17 is affected; Chrome and Firefox are normal", "A script error on the payment page explains the blank screen"],
+    evidenceFooter: { kind: "Measured", sources: ["Analytics", "Recordings", "Errors", "Release calendar"], confidence: "high", asOf: "Today, 9:40 AM" },
+    decision: {
+      title: "Fix first: send a fix task to the checkout squad",
+      body: "This is a bug, not something to test. Wingz drafted a fix task with the error, the affected browsers and 3 example recordings. It goes to Kabir N. (checkout squad) in Slack and email.",
+      primary: "Create fix task",
+      approver: "priya",
+    },
+    fix: {
+      task: "Payment page blank on Safari 17 since release 4.13. Error: \"Unexpected token\" in checkout-pay.js. Affects 31% of checkouts. 3 example recordings attached.",
+      to: "kabir",
+      verify: "Wingz watches Safari 17 checkouts after the fix ships and confirms when conversion is back.",
+      recovered: "Safari 17 purchase conversion is back to 2.2% (was 0.4%) since fix 4.13.1 at 1:10 PM.",
+    },
+    timeline: [{ date: "Today, 9:12 AM", text: "Wingz opened the case 42 minutes after release 4.13" }],
+    discussion: [],
+    ask: [
+      { q: "Is it only Safari 17?", a: "Yes. Safari 17 on iPhone and Mac is affected (31% of checkouts today). Safari 16, Chrome and Firefox convert normally." },
+      { q: "How much has this cost so far?", a: "About ₹38,000 since 8:30 AM, at today's traffic. If it stays broken, about ₹2.4L a week." },
+      { q: "Should we roll back 4.13?", a: "Rolling back fixes it fastest, but 4.13 also contains the new returns page. Kabir's team can decide; the fix task includes both options." },
+    ],
+  },
   {
     id: "151",
     number: 151,
@@ -95,14 +140,18 @@ export const CASES: Case[] = [
       title: "Test size labels on product images",
       body: "Wingz drafted an A/B test: show the size name on each button and under the product image on mobile. About 11 days to a result at 50/50.",
       primary: "Review test",
-      secondary: "Create fix task",
       approver: "priya",
     },
-    linkedTest: { name: "Size labels on product images", path: "/web-experiment", status: "Draft" },
+    linkedTest: { name: "Size labels on product images", path: "/web-experiment/review/151", status: "Draft" },
     timeline: [
       { date: "2 Dec", text: "Wingz opened the case from 3 signals (recordings, heatmap, survey)" },
       { date: "3 Dec", text: "Assigned to Meera K. (owns product pages)", who: "priya" },
       { date: "7 Dec", text: "Wingz drafted a test from the case" },
+    ],
+    ask: [
+      { q: "Why a test and not a fix?", a: "Nothing is broken: the selector works, but shoppers can't see which size they picked. That's a design choice, so Wingz suggests testing it before changing it for everyone." },
+      { q: "How long will the test take?", a: "About 11 days at 50/50 on mobile product pages, at current traffic." },
+      { q: "Does this affect AI shopping agents too?", a: "Yes. 8 of 10 agent sessions stop at the size picker. Labelled sizes should help them as well; Wingz will report agents separately." },
     ],
     discussion: [
       { who: "meera", when: "7 Dec", text: "Agree this is the selector. Can we test labels before we redesign it?" },
@@ -211,14 +260,24 @@ export type Finding = {
 
 export const TODAY_FINDINGS: Finding[] = [
   {
+    id: "f0",
+    kind: "Problem",
+    title: "Payment page doesn't load on Safari 17 after release 4.13",
+    body: "Since 8:30 AM the payment step is blank on Safari 17 (31% of checkouts). Purchase conversion there fell from 2.3% to 0.4%.",
+    impact: "−₹2.4L / week",
+    caseId: "158",
+    primary: "Open case",
+    evidence: { kind: "Measured", sources: ["Analytics", "Recordings", "Errors"], confidence: "high", asOf: "Today, 9:40 AM" },
+  },
+  {
     id: "f1",
-    kind: "Result",
-    title: "Carousel size-label test is ahead: +9.8% purchase conversion",
-    body: "Variation B wins on mobile (+14%); desktop is flat. Average order value held, so the guardrail passed.",
-    impact: "+₹2.1L / week if rolled out",
+    kind: "Problem",
+    title: "Mobile shoppers can't tell sizes apart on product pages",
+    body: "Mobile add-to-cart on product pages fell from 9.1% to 8.5% since the new size selector shipped. Wingz drafted a test.",
+    impact: "−₹1.2L / week",
     caseId: "151",
-    primary: "Review result",
-    evidence: { kind: "Measured", sources: ["A/B test, 48,210 visitors, 14 days"], confidence: "high", asOf: "9 Dec, 9:00 AM" },
+    primary: "Open case",
+    evidence: { kind: "Measured", sources: ["Analytics", "Recordings", "Survey"], confidence: "high", asOf: "9 Dec, 9:00 AM" },
   },
   {
     id: "f2",
@@ -251,6 +310,41 @@ export const TODAY_FINDINGS: Finding[] = [
   },
 ];
 
+/** The size-label test drafted from Case #151 (flows 6 and 8). */
+export const SIZE_TEST = {
+  caseId: "151",
+  name: "Size labels on product images",
+  hypothesis: "If we show the size name on each size button and under the product image on mobile, more shoppers will add to cart, because today they can't see which size they picked.",
+  control: "Current size buttons (no labels)",
+  variation: "Size name on each button + selected size under the image",
+  rows: [
+    ["Audience", "Mobile visitors on product pages"],
+    ["Primary metric", "Purchase conversion"],
+    ["Also tracked", "Add-to-cart rate · size-guide opens · AI agent sessions (reported separately)"],
+    ["Guardrail", "Average order value (stop if it drops more than 3%)"],
+    ["Traffic", "50 / 50 · 100% of the audience"],
+    ["Expected time", "About 11 days to a confident result"],
+  ] as [string, string][],
+  checks: [
+    "Enough traffic for a result in about 11 days",
+    "No other test is running on product pages",
+    "Variation renders on iOS Safari and Chrome Android",
+    "Copy follows your rules: no pricing or legal text changed",
+    "Guardrail metric is tracked",
+    "AI agent traffic is kept out of the results",
+  ],
+  result: {
+    headline: "Variation B wins: purchase conversion +9.8% (2.20% → 2.41%)",
+    body: "The gain comes from mobile (+14%); desktop is flat. Average order value held, so the guardrail passed. Rolling out would add about ₹2.1L a week at current traffic (estimated).",
+    table: [
+      ["Control", "24,090", "530", "2.20%", "—", "3%"],
+      ["Variation B · size labels", "24,120", "581", "2.41%", "+9.8%", "97%"],
+    ] as string[][],
+    segments: ["Mobile: +14% (strong). Desktop: +1% (no real change).", "India +10%, UAE +8%: similar in both markets.", "AI agent visitors: add-to-cart 0 → 4 of 10 sessions (reported separately, not in the result)."],
+    evidence: { kind: "Measured", sources: ["This A/B test, 48,210 visitors, 11 days"], confidence: "high", asOf: "21 Dec, 9:00 AM" } as Evidence,
+  },
+};
+
 export type Approval = {
   id: string;
   title: string;
@@ -263,7 +357,6 @@ export type Approval = {
 };
 
 export const APPROVALS: Approval[] = [
-  { id: "a1", title: "Roll out size labels to everyone", askedBy: "meera", changes: "All product pages, all visitors", risk: "Medium", caseId: "151", kind: "Roll-out", check: "Test won · guardrail passed" },
   { id: "a2", title: "Launch: UAE duties in cart", askedBy: "rahul", changes: "Cart for UAE visitors · 50% · about 6 days", risk: "Low", caseId: "155", kind: "Test launch", check: "Pre-launch check 6 of 6 pass" },
   { id: "a3", title: "Peak season: add \"Eid sale\" to the business profile", askedBy: "meera", changes: "Wingz will expect traffic changes during Eid", risk: "Low", kind: "Business profile" },
 ];

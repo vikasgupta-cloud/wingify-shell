@@ -33,6 +33,7 @@ import GoalsPage from "../pages/ai-first/GoalsPage";
 import BusinessProfilePage from "../pages/ai-first/BusinessProfilePage";
 import { ActivityPage, AutonomyPage, LearnedPage } from "../pages/ai-first/WingzTrustPages";
 import StartPageRedirect from "../pages/ai-first/StartPageRedirect";
+import { TestResultPage, TestReviewPage } from "../pages/ai-first/TestPages";
 import WebExperimentation from "../pages/WebExperimentation";
 import ConfigPage from "../pages/config/ConfigPage";
 import ReportsPage from "../pages/reports/ReportsPage";
@@ -358,6 +359,8 @@ for (const item of [...NAV, ...COMMERCE_NAV]) {
 
 // AI-first: one case page per case (inside AppLayout, so the Home sub-nav stays).
 pageRoutes.push({ path: "/home/cases/:caseId", element: <CasePage /> });
+pageRoutes.push({ path: "/web-experiment/review/:caseId", element: <TestReviewPage /> });
+pageRoutes.push({ path: "/web-experiment/result/:caseId", element: <TestResultPage /> });
 
 // Reports view of the web-experiment detail surface — same shell, own URL.
 detailRoutes.push({

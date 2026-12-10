@@ -3,9 +3,13 @@
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { CASES } from "@/data/aiFirst";
+import { useAiFirstStore } from "@/store/aiFirst";
+import { caseStatus } from "@/components/ai-first/caseState";
 import { AiPage, CaseStatusBadge, PersonChip } from "@/components/ai-first/parts";
 
 export default function CasesPage() {
+  const fixStage = useAiFirstStore((s) => s.fixStage);
+  const testStage = useAiFirstStore((s) => s.testStage);
   return (
     <AiPage title="Cases" subtitle="Each case collects the signals, decision, test and result for one problem or opportunity.">
       <Card className="overflow-hidden shadow-none">
@@ -30,7 +34,7 @@ export default function CasesPage() {
                 </td>
                 <td className="px-5 py-4 text-muted-foreground">{c.area}</td>
                 <td className="px-5 py-4">
-                  <CaseStatusBadge status={c.status} />
+                  <CaseStatusBadge status={caseStatus(c, fixStage[c.id], testStage[c.id])} />
                 </td>
                 <td className="px-5 py-4">
                   <PersonChip id={c.owner} />

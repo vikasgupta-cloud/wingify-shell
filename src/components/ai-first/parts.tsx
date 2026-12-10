@@ -56,6 +56,7 @@ export function EvidenceFooter({ evidence }: { evidence: Evidence }) {
 
 const STATUS_TONE: Record<CaseStatus, "amber" | "ocean" | "neutral" | "green" | "berry"> = {
   "Needs a decision": "amber",
+  "Waiting for approval": "berry",
   Testing: "ocean",
   "Fix in progress": "ocean",
   Watching: "green",

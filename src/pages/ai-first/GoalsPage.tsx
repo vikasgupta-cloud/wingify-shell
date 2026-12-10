@@ -3,9 +3,13 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CASES, GOAL, personName } from "@/data/aiFirst";
+import { useAiFirstStore } from "@/store/aiFirst";
+import { caseStatus } from "@/components/ai-first/caseState";
 import { AiPage, CaseLink, CaseStatusBadge, EvidenceFooter, PlainCard, SectionTitle } from "@/components/ai-first/parts";
 
 export default function GoalsPage() {
+  const fixStage = useAiFirstStore((s) => s.fixStage);
+  const testStage = useAiFirstStore((s) => s.testStage);
   const pct = Math.round(((GOAL.current - GOAL.from) / (GOAL.target - GOAL.from)) * 100);
   return (
     <AiPage title="Goals" subtitle="Wingz ranks every finding by how much it moves these goals." actions={<Button size="sm">New goal</Button>}>
@@ -56,7 +60,7 @@ export default function GoalsPage() {
                 <CaseLink id={c.id} />
                 <span className="text-sm text-foreground">{c.title}</span>
               </div>
-              <CaseStatusBadge status={c.status} />
+              <CaseStatusBadge status={caseStatus(c, fixStage[c.id], testStage[c.id])} />
             </div>
           </PlainCard>
         ))}

@@ -11,7 +11,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { APPROVALS, CASES, GOAL, TODAY_FINDINGS } from "@/data/aiFirst";
+import { APPROVALS, CASES, GOAL, SIZE_TEST, TODAY_FINDINGS, type Finding } from "@/data/aiFirst";
+import { caseStatus } from "@/components/ai-first/caseState";
 import { useAiFirstStore } from "@/store/aiFirst";
 import { AiPage, CaseLink, EvidenceFooter, PlainCard, SectionTitle, WingzBadge, WingzCard } from "@/components/ai-first/parts";
 
@@ -21,8 +22,15 @@ export default function TodayPage() {
   const dismissed = useAiFirstStore((s) => s.dismissedFindings);
   const dismiss = useAiFirstStore((s) => s.dismissFinding);
   const approvals = useAiFirstStore((s) => s.approvals);
-  const waiting = APPROVALS.filter((a) => !approvals[a.id]).length;
-  const visible = TODAY_FINDINGS.filter((f) => !dismissed[f.id]);
+  const fixStage = useAiFirstStore((s) => s.fixStage);
+  const testStage = useAiFirstStore((s) => s.testStage);
+  const t151 = testStage[SIZE_TEST.caseId];
+  const waiting = APPROVALS.filter((a) => !approvals[a.id]).length + (t151 === "pending" && !approvals["launch-151"] ? 1 : 0);
+  const resultFinding: Finding = { id: "f-result", kind: "Result", title: "Size-label test won: +9.8% purchase conversion", body: "Variation B wins on mobile (+14%); desktop is flat. Average order value held, so the guardrail passed.", impact: "+₹2.1L / week if rolled out", caseId: SIZE_TEST.caseId, primary: "Review result", evidence: SIZE_TEST.result.evidence };
+  const handled = (f: Finding) => (f.id === "f0" && fixStage["158"]) || (f.id === "f1" && t151 && t151 !== "draft");
+  const visible = [...(t151 === "result" ? [resultFinding] : []), ...TODAY_FINDINGS.filter((f) => !handled(f))].filter((f) => !dismissed[f.id]);
+  const openCases = CASES.filter((c) => caseStatus(c, fixStage[c.id], testStage[c.id]) !== "Closed");
+  const needDecision = openCases.filter((c) => caseStatus(c, fixStage[c.id], testStage[c.id]) === "Needs a decision").length;
   const progress = Math.round(((GOAL.current - GOAL.from) / (GOAL.target - GOAL.from)) * 100);
 
   return (
@@ -50,8 +58,8 @@ export default function TodayPage() {
         </PlainCard>
         <PlainCard>
           <p className="text-xs text-muted-foreground">Open cases</p>
-          <p className="text-2xl font-semibold text-foreground">{CASES.filter((c) => c.status !== "Closed").length}</p>
-          <p className="text-xs text-muted-foreground">2 need a decision</p>
+          <p className="text-2xl font-semibold text-foreground">{openCases.length}</p>
+          <p className="text-xs text-muted-foreground">{needDecision} need a decision</p>
         </PlainCard>
         <PlainCard>
           <p className="text-xs text-muted-foreground">Waiting for approval</p>
@@ -89,7 +97,7 @@ export default function TodayPage() {
               <EvidenceFooter evidence={f.evidence} />
               <div className="flex flex-wrap items-center gap-2">
                 <Button size="sm" asChild>
-                  <Link to={f.caseId ? `/home/cases/${f.caseId}` : "/web-experiment"}>{f.primary}</Link>
+                  <Link to={f.id === "f-result" ? `/web-experiment/result/${f.caseId}` : f.caseId ? `/home/cases/${f.caseId}` : "/web-experiment"}>{f.primary}</Link>
                 </Button>
                 <Button size="sm" variant="ghost" asChild>
                   <Link to="/wingz/chat">Ask why</Link>
