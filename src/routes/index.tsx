@@ -34,6 +34,7 @@ import BusinessProfilePage from "../pages/ai-first/BusinessProfilePage";
 import { ActivityPage, AutonomyPage, LearnedPage } from "../pages/ai-first/WingzTrustPages";
 import StartPageRedirect from "../pages/ai-first/StartPageRedirect";
 import { TestResultPage, TestReviewPage } from "../pages/ai-first/TestPages";
+import WelcomePage from "../pages/ai-first/WelcomePage";
 import WebExperimentation from "../pages/WebExperimentation";
 import ConfigPage from "../pages/config/ConfigPage";
 import ReportsPage from "../pages/reports/ReportsPage";
@@ -537,6 +538,8 @@ export const router = createBrowserRouter([
   // Standalone prototype: Wingify Commerce onboarding as it appears inside a
   // Shopify store admin. Outside RootChrome so no Wingify chrome, banners or
   // intro modals render.
+  // AI-first onboarding: welcome screen after sign-up, without the app chrome (as in app-v3).
+  { path: "/welcome", element: <WelcomePage /> },
   { path: "/shopify-app", element: <Navigate to="/shopify-app/admin" replace /> },
   { path: "/shopify-app/admin", element: <ShopifyAdminHomePage /> },
   { path: "/shopify-app/marketplace", element: <ShopifyMarketplacePage /> },

@@ -19,7 +19,7 @@ export default function GetStartedPage() {
   const locked = useIsGetStartedLocked();
   const [params, setParams] = useSearchParams();
   const onFirstTest = params.get("track") === "first-test";
-  const [selectedItemId, setActiveItemId] = useState("basic-setup");
+  const [selectedItemId, setActiveItemId] = useState(params.get("item") ?? "basic-setup");
   const activeItemId = onFirstTest ? "first-test" : selectedItemId;
   const [activeTaskId, setActiveTaskId] = useState<string | null>("debug-website");
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({

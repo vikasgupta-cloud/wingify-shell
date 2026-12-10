@@ -24,6 +24,18 @@ type AiFirstState = {
   addedActivity: ActivityItem[];
   autonomy: Record<string, AutonomyRule["level"]>;
   undone: string[];
+  /** Flow 1: welcome seen, onboarding finished, live findings not yet ready. */
+  welcomed: boolean;
+  dayOne: boolean;
+  /** Flow 2: answers to Wingz questions, business-profile edits and area owners. */
+  answers: Record<string, string>;
+  profile: Record<string, string>;
+  owners: Record<string, string>;
+  /** Flow 12: goal edits and new goals. */
+  goal: GoalEdit | null;
+  extraGoals: GoalEdit[];
+  /** Flow 13: the autonomy suggestion was answered. */
+  autonomySuggestion: "open" | "allowed" | "notNow";
   setStartPage: (p: StartPage) => void;
   dismissFinding: (id: string, reason: string) => void;
   decideApproval: (id: string, d: "approved" | "declined") => void;
@@ -36,8 +48,18 @@ type AiFirstState = {
   log: (text: string, who?: string, undo?: boolean) => void;
   setAutonomy: (id: string, level: AutonomyRule["level"]) => void;
   undo: (id: string) => void;
+  setWelcomed: () => void;
+  setDayOne: (v: boolean) => void;
+  answer: (id: string, value: string) => void;
+  setProfile: (label: string, value: string) => void;
+  setOwner: (area: string, person: string) => void;
+  saveGoal: (g: GoalEdit) => void;
+  addGoal: (g: GoalEdit) => void;
+  setAutonomySuggestion: (v: "open" | "allowed" | "notNow") => void;
   reset: () => void;
 };
+
+export type GoalEdit = { title: string; from: number; target: number; by: string; guardrail: string; owner: string; secondApprover: string };
 
 const initial = {
   startPage: "today" as StartPage,
@@ -52,6 +74,14 @@ const initial = {
   addedActivity: [],
   autonomy: {},
   undone: [],
+  welcomed: false,
+  dayOne: false,
+  answers: {},
+  profile: {},
+  owners: {},
+  goal: null as GoalEdit | null,
+  extraGoals: [] as GoalEdit[],
+  autonomySuggestion: "open" as "open" | "allowed" | "notNow",
 };
 
 export const useAiFirstStore = create<AiFirstState>()(
@@ -72,8 +102,17 @@ export const useAiFirstStore = create<AiFirstState>()(
         set((s) => ({ addedActivity: [{ id: `log-${Date.now()}`, when: "Just now", who, text, undo }, ...s.addedActivity] })),
       setAutonomy: (id, level) => set((s) => ({ autonomy: { ...s.autonomy, [id]: level } })),
       undo: (id) => set((s) => ({ undone: [...s.undone, id] })),
+      setWelcomed: () => set({ welcomed: true }),
+      setDayOne: (dayOne) => set({ dayOne }),
+      answer: (id, value) => set((s) => ({ answers: { ...s.answers, [id]: value } })),
+      setProfile: (label, value) => set((s) => ({ profile: { ...s.profile, [label]: value } })),
+      setOwner: (area, person) => set((s) => ({ owners: { ...s.owners, [area]: person } })),
+      saveGoal: (goal) => set({ goal }),
+      addGoal: (g) => set((s) => ({ extraGoals: [...s.extraGoals, g] })),
+      setAutonomySuggestion: (autonomySuggestion) => set({ autonomySuggestion }),
       reset: () => set(initial),
     }),
-    { name: "wingify-ai-first-v2" }
+    { name: "wingify-ai-first-v3" }
   )
 );
+

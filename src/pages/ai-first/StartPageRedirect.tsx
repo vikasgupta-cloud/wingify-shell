@@ -5,5 +5,7 @@ import { useAiFirstStore } from "@/store/aiFirst";
 
 export default function StartPageRedirect() {
   const startPage = useAiFirstStore((s) => s.startPage);
+  const welcomed = useAiFirstStore((s) => s.welcomed);
+  if (!welcomed) return <Navigate to="/welcome" replace />;
   return <Navigate to={startPage === "dashboard" ? "/home/dashboard" : "/home/today"} replace />;
 }

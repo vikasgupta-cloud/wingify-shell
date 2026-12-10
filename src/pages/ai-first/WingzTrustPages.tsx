@@ -5,7 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ACTIVITY, AUTONOMY, LEARNINGS, personName, type AutonomyRule } from "@/data/aiFirst";
 import { useAiFirstStore } from "@/store/aiFirst";
-import { AiPage, PlainCard, SectionTitle } from "@/components/ai-first/parts";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { AiPage, PlainCard, SectionTitle, WingzBadge, WingzCard } from "@/components/ai-first/parts";
 
 export function LearnedPage() {
   const removed = useAiFirstStore((s) => s.removedLearnings);
@@ -51,11 +55,86 @@ const LEVELS: AutonomyRule["level"][] = ["Suggest only", "Act with approval", "A
 export function AutonomyPage() {
   const overrides = useAiFirstStore((s) => s.autonomy);
   const set = useAiFirstStore((s) => s.setAutonomy);
+  const suggestion = useAiFirstStore((s) => s.autonomySuggestion);
+  const setSuggestion = useAiFirstStore((s) => s.setAutonomySuggestion);
+  const log = useAiFirstStore((s) => s.log);
+  const [open, setOpen] = useState(false);
+  const [limit, setLimit] = useState("2,000");
+  const [launched, setLaunched] = useState(false);
   return (
     <AiPage
       title="Autonomy"
       subtitle="What Wingz may do on its own, per action type. Admins and owners change this. If an action Wingz took hurts a guardrail, Wingz stops it and pauses that autonomy."
     >
+      {suggestion === "open" && (
+        <WingzCard>
+          <WingzBadge>Wingz suggests</WingzBadge>
+          <p className="text-base font-medium text-foreground">Let Wingz launch surveys on its own</p>
+          <p className="text-sm text-muted-foreground">You approved the last 12 surveys Wingz drafted without changing them. Wingz would launch them itself, within limits you set, and tell you each time. You can undo any survey for 30 days.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={() => setOpen(true)}>
+              Allow with limits
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setSuggestion("notNow")}>
+              Not now
+            </Button>
+          </div>
+        </WingzCard>
+      )}
+      {suggestion === "allowed" && (
+        <PlainCard>
+          <Badge tone="green">Survey autonomy on</Badge>
+          <p className="text-sm text-foreground">Wingz launches surveys to up to {limit} visitors and pauses any survey that lowers checkout completion. Every launch is listed in Activity with Undo.</p>
+          {!launched ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="w-fit text-muted-foreground"
+              onClick={() => {
+                setLaunched(true);
+                log(`Launched "Coupon trouble" survey to ${limit} mobile visitors (allowed by survey autonomy)`, "wingz", true);
+              }}
+            >
+              Demo: Wingz launches a survey
+            </Button>
+          ) : (
+            <p className="text-sm text-muted-foreground">Wingz launched "Coupon trouble". See it in Activity, where you can undo it.</p>
+          )}
+        </PlainCard>
+      )}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Allow Wingz to launch surveys</DialogTitle>
+            <DialogDescription>Wingz launches surveys it drafts, within these limits, and tells you in the daily brief.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label>Most visitors per survey</Label>
+              <Input value={limit} onChange={(e) => setLimit(e.target.value)} />
+            </div>
+            <p className="text-sm text-foreground">• Pauses the survey if checkout completion drops</p>
+            <p className="text-sm text-foreground">• Never on checkout payment pages</p>
+            <p className="text-sm text-foreground">• Undo any launch for 30 days</p>
+          </div>
+          <DialogFooter>
+            <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                set("r1", "Act and tell me");
+                setSuggestion("allowed");
+                log(`Allowed Wingz to launch surveys on its own (up to ${limit} visitors)`);
+                setOpen(false);
+              }}
+            >
+              Allow
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <PlainCard>
         <div className="divide-y divide-border">
           {AUTONOMY.map((r) => (

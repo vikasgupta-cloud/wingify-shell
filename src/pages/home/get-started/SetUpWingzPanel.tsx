@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { BUSINESS_PROFILE } from "@/data/aiFirst";
 import { EvidenceFooter } from "@/components/ai-first/parts";
 import { cn } from "@/lib/utils";
+import { useAiFirstStore } from "@/store/aiFirst";
 
 type StepId = "read" | "review" | "data" | "goal";
 const STEPS: { id: StepId; label: string; duration: string }[] = [
@@ -38,6 +39,8 @@ export default function SetUpWingzPanel() {
   const [open, setOpen] = useState<StepId>("read");
   const [scan, setScan] = useState(true);
   const [goal, setGoal] = useState("revenue");
+  const setDayOne = useAiFirstStore((s) => s.setDayOne);
+  const log = useAiFirstStore((s) => s.log);
   const finish = (id: StepId, next?: StepId) => {
     setDone((d) => ({ ...d, [id]: true }));
     if (next) setOpen(next);
@@ -188,7 +191,14 @@ export default function SetUpWingzPanel() {
           <Button size="sm" variant="ghost">
             Skip for now
           </Button>
-          <Button size="sm" onClick={() => finish("goal")}>
+          <Button
+            size="sm"
+            onClick={() => {
+              finish("goal");
+              setDayOne(true);
+              log("Finished Set up Wingz: website read, GA4 connected, goal saved");
+            }}
+          >
             Save goal
           </Button>
         </div>

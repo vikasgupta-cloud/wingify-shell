@@ -381,7 +381,7 @@ export const LEARNINGS: Learning[] = [
 export type AutonomyRule = { id: string; action: string; level: "Suggest only" | "Act with approval" | "Act and tell me"; limit: string; note?: string };
 
 export const AUTONOMY: AutonomyRule[] = [
-  { id: "r1", action: "Launch surveys", level: "Act and tell me", limit: "Up to 2,000 visitors · pauses if checkout completion drops", note: "Allowed by Priya on 20 Nov after 12 approvals without changes" },
+  { id: "r1", action: "Launch surveys", level: "Act with approval", limit: "You approve each survey before it reaches visitors" },
   { id: "r2", action: "Launch A/B tests", level: "Act with approval", limit: "Goal owner approves; second approver for site-wide changes" },
   { id: "r3", action: "Roll out a winning test", level: "Act with approval", limit: "Goal owner approves" },
   { id: "r4", action: "Pause a test that hurts a guardrail", level: "Act and tell me", limit: "Any test, any time" },
@@ -411,3 +411,14 @@ export const BUSINESS_PROFILE: { label: string; value: string; source: string }[
 
 export const personName = (id: string) => (id === "wingz" ? "Wingz" : PEOPLE[id]?.name ?? id);
 export const caseById = (id: string) => CASES.find((c) => c.id === id);
+
+/** Flow 2: at most one question a day, only when the answer changes rankings. */
+export const WINGZ_QUESTIONS = [
+  {
+    id: "q-uae",
+    question: "Which pages matter most for your UAE shoppers?",
+    why: "UAE checkouts dropped this week. Your answer decides which UAE findings Wingz ranks first.",
+    options: ["Cart and checkout", "Product pages", "Home and sale pages"],
+    profileLabel: "Key pages for UAE",
+  },
+];

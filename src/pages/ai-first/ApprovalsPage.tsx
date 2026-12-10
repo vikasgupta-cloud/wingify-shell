@@ -3,7 +3,8 @@
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { APPROVALS, GOAL, personName, SIZE_TEST, type Approval } from "@/data/aiFirst";
+import { APPROVALS, personName, SIZE_TEST, type Approval } from "@/data/aiFirst";
+import { useGoal } from "@/components/ai-first/useGoal";
 import { useAiFirstStore } from "@/store/aiFirst";
 import { AiPage, CaseLink, PlainCard, SectionTitle, WingzCard } from "@/components/ai-first/parts";
 
@@ -15,10 +16,16 @@ export default function ApprovalsPage() {
   const testStage = useAiFirstStore((s) => s.testStage[SIZE_TEST.caseId]);
   const setTestStage = useAiFirstStore((s) => s.setTestStage);
   const log = useAiFirstStore((s) => s.log);
+  const setProfile = useAiFirstStore((s) => s.setProfile);
+  const GOAL = useGoal();
   const launch: Approval = { id: "launch-151", title: `Launch: ${SIZE_TEST.name}`, askedBy: "meera", changes: "Mobile product pages · 50% · about 11 days", risk: "Low", caseId: SIZE_TEST.caseId, kind: "Test launch", check: "Pre-launch check 6 of 6 pass" };
   const all = testStage && testStage !== "draft" ? [launch, ...APPROVALS] : APPROVALS;
   const decide = (id: string, d: "approved" | "declined") => {
     decideStatic(id, d);
+    if (id === "a3" && d === "approved") {
+      setProfile("Peak seasons", "Diwali, end-of-season sales, Eid");
+      log("Approved Meera's suggestion: added Eid to peak seasons");
+    }
     if (id === launch.id) {
       setTestStage(SIZE_TEST.caseId, d === "approved" ? "live" : "draft");
       log(d === "approved" ? `Approved and launched "${SIZE_TEST.name}"` : `Declined "${SIZE_TEST.name}"`);
