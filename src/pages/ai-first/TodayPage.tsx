@@ -1,0 +1,162 @@
+// @summary Home › Today — the findings feed: what Wingz found, ranked by effect on the goal.
+
+import { Link } from "react-router-dom";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { APPROVALS, CASES, GOAL, TODAY_FINDINGS } from "@/data/aiFirst";
+import { useAiFirstStore } from "@/store/aiFirst";
+import { AiPage, CaseLink, EvidenceFooter, PlainCard, SectionTitle, WingzBadge, WingzCard } from "@/components/ai-first/parts";
+
+const DISMISS_REASONS = ["We already knew this", "Not relevant to our business", "The numbers look wrong", "Against our brand rules"];
+
+export default function TodayPage() {
+  const dismissed = useAiFirstStore((s) => s.dismissedFindings);
+  const dismiss = useAiFirstStore((s) => s.dismissFinding);
+  const approvals = useAiFirstStore((s) => s.approvals);
+  const waiting = APPROVALS.filter((a) => !approvals[a.id]).length;
+  const visible = TODAY_FINDINGS.filter((f) => !dismissed[f.id]);
+  const progress = Math.round(((GOAL.current - GOAL.from) / (GOAL.target - GOAL.from)) * 100);
+
+  return (
+    <AiPage
+      title="Good morning, Priya"
+      subtitle={`Wingz found ${visible.length} things worth your attention since yesterday. Ranked by how much they move your goal.`}
+      actions={
+        <>
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/home/approvals">Approvals ({waiting})</Link>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/wingz/chat">Ask Wingz</Link>
+          </Button>
+        </>
+      }
+    >
+      <div className="grid gap-4 md:grid-cols-4">
+        <PlainCard>
+          <p className="text-xs text-muted-foreground">Goal · {GOAL.title}</p>
+          <p className="text-2xl font-semibold text-foreground">{GOAL.current}%</p>
+          <p className="text-xs text-muted-foreground">
+            {GOAL.from}% → {GOAL.target}% by {GOAL.by} · {progress}% of the way
+          </p>
+        </PlainCard>
+        <PlainCard>
+          <p className="text-xs text-muted-foreground">Open cases</p>
+          <p className="text-2xl font-semibold text-foreground">{CASES.filter((c) => c.status !== "Closed").length}</p>
+          <p className="text-xs text-muted-foreground">2 need a decision</p>
+        </PlainCard>
+        <PlainCard>
+          <p className="text-xs text-muted-foreground">Waiting for approval</p>
+          <p className="text-2xl font-semibold text-foreground">{waiting}</p>
+          <p className="text-xs text-muted-foreground">Oldest: 1 day</p>
+        </PlainCard>
+        <PlainCard>
+          <p className="text-xs text-muted-foreground">AI agent share of traffic</p>
+          <p className="text-2xl font-semibold text-foreground">3%</p>
+          <p className="text-xs text-muted-foreground">Up from 2% last month</p>
+        </PlainCard>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-4">
+          <SectionTitle>Findings</SectionTitle>
+          {visible.length === 0 && (
+            <PlainCard>
+              <Badge tone="green">All clear</Badge>
+              <p className="text-sm font-medium text-foreground">Nothing needs you right now</p>
+              <p className="text-sm text-muted-foreground">Wingz checked 14 pages, 3 funnels and 2 running tests at 9:00 AM. Next check at 1:00 PM.</p>
+            </PlainCard>
+          )}
+          {visible.map((f) => (
+            <WingzCard key={f.id}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Badge tone="neutral">{f.kind}</Badge>
+                  {f.caseId && <CaseLink id={f.caseId} />}
+                </div>
+                <span className="text-sm font-semibold text-foreground">{f.impact}</span>
+              </div>
+              <p className="text-base font-medium text-foreground">{f.title}</p>
+              <p className="text-sm text-muted-foreground">{f.body}</p>
+              <EvidenceFooter evidence={f.evidence} />
+              <div className="flex flex-wrap items-center gap-2">
+                <Button size="sm" asChild>
+                  <Link to={f.caseId ? `/home/cases/${f.caseId}` : "/web-experiment"}>{f.primary}</Link>
+                </Button>
+                <Button size="sm" variant="ghost" asChild>
+                  <Link to="/wingz/chat">Ask why</Link>
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button size="sm" variant="ghost">
+                      Dismiss
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start">
+                    <DropdownMenuLabel>Why dismiss this?</DropdownMenuLabel>
+                    {DISMISS_REASONS.map((r) => (
+                      <DropdownMenuItem key={r} onSelect={() => dismiss(f.id, r)}>
+                        {r}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </WingzCard>
+          ))}
+          {Object.keys(dismissed).length > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {Object.keys(dismissed).length} dismissed. Your reasons go to{" "}
+              <Link to="/wingz/learned" className="text-link underline-offset-4 hover:underline">
+                What Wingz has learned
+              </Link>
+              .
+            </p>
+          )}
+        </div>
+
+        <aside className="space-y-4">
+          <PlainCard>
+            <div className="flex items-center gap-2">
+              <WingzBadge>Ask Wingz</WingzBadge>
+            </div>
+            <Input placeholder="Why did revenue dip on Tuesday?" />
+            <div className="flex flex-col items-start gap-1">
+              {["Which page loses the most money on mobile?", "What changed after release 4.12?"].map((q) => (
+                <Button key={q} variant="link" size="sm" asChild>
+                  <Link to="/wingz/chat">{q}</Link>
+                </Button>
+              ))}
+            </div>
+          </PlainCard>
+          <PlainCard>
+            <SectionTitle>Context Wingz is using</SectionTitle>
+            <ul className="space-y-1 text-sm text-muted-foreground">
+              <li>Goal: purchase conversion {GOAL.from}% → {GOAL.target}%</li>
+              <li>Guardrail: average order value</li>
+              <li>Diwali sale ended 10 Nov; baseline adjusted</li>
+              <li>Release calendar: 4.12.2 on Tuesday</li>
+            </ul>
+            <Button variant="link" size="sm" asChild>
+              <Link to="/home/business-profile">Edit business profile</Link>
+            </Button>
+          </PlainCard>
+          <PlainCard>
+            <SectionTitle>Recently closed</SectionTitle>
+            <p className="text-sm text-muted-foreground">
+              <CaseLink id="142" /> · Coupons fail on Android · rolled out 5 Dec, watching until 19 Dec
+            </p>
+          </PlainCard>
+        </aside>
+      </div>
+    </AiPage>
+  );
+}

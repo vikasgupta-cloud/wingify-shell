@@ -25,6 +25,14 @@ import ShopifyMarketplacePage from "../pages/shopify-app/MarketplacePage";
 import ShopifyAdminHomePage from "../pages/shopify-app/AdminHomePage";
 import ShopifyInstallPage from "../pages/shopify-app/InstallPage";
 import PlaceholderPage from "../pages/PlaceholderPage";
+import TodayPage from "../pages/ai-first/TodayPage";
+import CasesPage from "../pages/ai-first/CasesPage";
+import CasePage from "../pages/ai-first/CasePage";
+import ApprovalsPage from "../pages/ai-first/ApprovalsPage";
+import GoalsPage from "../pages/ai-first/GoalsPage";
+import BusinessProfilePage from "../pages/ai-first/BusinessProfilePage";
+import { ActivityPage, AutonomyPage, LearnedPage } from "../pages/ai-first/WingzTrustPages";
+import StartPageRedirect from "../pages/ai-first/StartPageRedirect";
 import WebExperimentation from "../pages/WebExperimentation";
 import ConfigPage from "../pages/config/ConfigPage";
 import ReportsPage from "../pages/reports/ReportsPage";
@@ -124,6 +132,11 @@ function LegacyPathPrefixRedirect({
 
 // Built pages, keyed by leaf path. Everything else falls back to PlaceholderPage.
 const PAGES: Partial<Record<string, ComponentType>> = {
+  "/home/today": TodayPage,
+  "/home/cases": CasesPage,
+  "/home/approvals": ApprovalsPage,
+  "/home/goals": GoalsPage,
+  "/home/business-profile": BusinessProfilePage,
   "/home/dashboard": DashboardPage,
   "/home/get-started": GetStartedPage,
   "/web-experiment": WebExperimentation,
@@ -342,6 +355,9 @@ for (const item of [...NAV, ...COMMERCE_NAV]) {
     addDetailRoute(item.path);
   }
 }
+
+// AI-first: one case page per case (inside AppLayout, so the Home sub-nav stays).
+pageRoutes.push({ path: "/home/cases/:caseId", element: <CasePage /> });
 
 // Reports view of the web-experiment detail surface — same shell, own URL.
 detailRoutes.push({
@@ -614,6 +630,9 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/wingz/chat" replace /> },
           { path: "chat", element: <WingzChatPage /> },
+          { path: "learned", element: <LearnedPage /> },
+          { path: "autonomy", element: <AutonomyPage /> },
+          { path: "activity", element: <ActivityPage /> },
           { path: "agents", element: <WingzAgentsPage /> },
           { path: "workflows", element: <WingzWorkflowsPage /> },
           { path: "workflows/:id", element: <WingzWorkflowEditorPage /> },
@@ -634,7 +653,7 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          { path: "/", element: <Navigate to="/home/dashboard" replace /> },
+          { path: "/", element: <StartPageRedirect /> },
           { path: "/design/charts", element: <AnalyticsChartsPage /> },
           { path: "/design/forms", element: <FormGalleryPage /> },
           // Design preview — not listed in nav; rail shows Help + Profile only.

@@ -18,6 +18,10 @@
 import type { LucideIcon } from "@/components/icons/protoLucide";
 import {
   Home,
+  Sun,
+  Files,
+  CheckCircle2,
+  Shield,
   BarChart3,
   Activity,
   Headphones,
@@ -292,6 +296,13 @@ function dummyNav(
 export const NAV: NavItem[] = [
   { label: "Home", path: "/home", icon: Home, group: 1, sections: [
     { items: [
+      { label: "Today", path: "/home/today", icon: Sun, hideCreate: true },
+      { label: "Cases", path: "/home/cases", icon: Files, hideCreate: true },
+      { label: "Approvals", path: "/home/approvals", icon: CheckCircle2, hideCreate: true },
+      { label: "Goals", path: "/home/goals", icon: Target, hideCreate: true },
+      { label: "Business profile", path: "/home/business-profile", icon: Building2, hideCreate: true },
+    ]},
+    { heading: "Overview", items: [
       { label: "Dashboard", path: "/home/dashboard", icon: LayoutGrid, hideCreate: true },
       { label: "Get Started", path: "/home/get-started", icon: Rocket, hideCreate: true },
       { label: "Campaigns Overview", path: "/home/roi-dashboard", icon: BarChart3, hideCreate: true },
@@ -306,7 +317,12 @@ export const NAV: NavItem[] = [
     group: 1,
     hideCreate: true,
     sections: [
-    { heading: "Assistant", items: [{ label: "Chat", path: "/wingz/chat", icon: MessageSquare, hideCreate: true }]},
+    { heading: "Assistant", items: [{ label: "Ask", path: "/wingz/chat", icon: MessageSquare, hideCreate: true }]},
+    { heading: "Trust", items: [
+      { label: "What Wingz has learned", path: "/wingz/learned", icon: BookOpen, hideCreate: true },
+      { label: "Autonomy", path: "/wingz/autonomy", icon: Shield, hideCreate: true },
+      { label: "Activity", path: "/wingz/activity", icon: History, hideCreate: true },
+    ]},
     { heading: "Automation", items: [
       { label: "Agents", path: "/wingz/agents", icon: Bot },
       { label: "Workflows", path: "/wingz/workflows", icon: GitBranch },
