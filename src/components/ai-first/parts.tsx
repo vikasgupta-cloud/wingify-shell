@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import type { CaseStatus, Evidence } from "@/data/aiFirst";
+import type { Evidence, ItemState } from "@/data/aiFirst";
 import { PEOPLE, personName } from "@/data/aiFirst";
 
 export function AiPage({ title, subtitle, actions, children }: { title: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
@@ -54,19 +54,13 @@ export function EvidenceFooter({ evidence }: { evidence: Evidence }) {
   );
 }
 
-const STATUS_TONE: Record<CaseStatus, "amber" | "ocean" | "neutral" | "green" | "berry"> = {
-  "Needs a decision": "amber",
-  "Waiting for approval": "berry",
-  Testing: "ocean",
-  "Fix in progress": "ocean",
-  Watching: "green",
-  Closed: "neutral",
-};
+const STATE_LABEL: Record<ItemState, string> = { needs: "Needs you", onit: "Wingz is on it", done: "Done" };
+const STATE_TONE: Record<ItemState, "amber" | "ocean" | "neutral"> = { needs: "amber", onit: "ocean", done: "neutral" };
 
-export function CaseStatusBadge({ status }: { status: CaseStatus }) {
+export function StateBadge({ state }: { state: ItemState }) {
   return (
-    <Badge tone={STATUS_TONE[status]} size="md">
-      {status}
+    <Badge tone={STATE_TONE[state]} size="md">
+      {STATE_LABEL[state]}
     </Badge>
   );
 }
@@ -93,10 +87,10 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
   );
 }
 
-export function CaseLink({ id }: { id: string }) {
+export function ItemLink({ id, children = "Open" }: { id: string; children?: ReactNode }) {
   return (
-    <Link to={`/home/cases/${id}`} className="text-sm text-link underline-offset-4 hover:underline">
-      Case #{id}
+    <Link to={`/home/items/${id}`} className="text-sm text-link underline-offset-4 hover:underline">
+      {children}
     </Link>
   );
 }

@@ -10,7 +10,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { AGENTS, OVERLAY_SPOTS, READINESS, type OverlaySpot } from "@/data/aiFirst";
 import { useAiFirstStore } from "@/store/aiFirst";
 import { cn } from "@/lib/utils";
-import { AiPage, CaseLink, EvidenceFooter, PlainCard, SectionTitle, WingzBadge, WingzCard } from "@/components/ai-first/parts";
+import { AskWingz } from "@/components/ai-first/AskWingz";
+import { ItemLink } from "@/components/ai-first/parts";
+import { AiPage, EvidenceFooter, PlainCard, SectionTitle, WingzBadge, WingzCard } from "@/components/ai-first/parts";
 
 const TONE: Record<OverlaySpot["tone"], string> = {
   risk: "border-[var(--danger-fg)] bg-danger-bg/60",
@@ -91,11 +93,11 @@ export function WebsiteOverlayPage() {
               <li key={l}>• {l}</li>
             ))}
           </ul>
-          {spot?.caseId && (
+          {spot?.itemId && (
             <div className="space-y-2 rounded-md bg-highlight-bg p-3">
-              <WingzBadge>Already a case</WingzBadge>
+              <WingzBadge>Wingz is already on this</WingzBadge>
               <p className="text-sm text-foreground">
-                <CaseLink id={spot.caseId} /> recommends testing size labels first.
+                A size-label test is drafted. <ItemLink id={spot.itemId}>Decide on it</ItemLink>
               </p>
             </div>
           )}
@@ -103,10 +105,8 @@ export function WebsiteOverlayPage() {
             <Button size="sm" variant="outline" asChild>
               <Link to="/insights/session-recordings">Watch recordings</Link>
             </Button>
-            <Button size="sm" variant="ghost" asChild>
-              <Link to={`/wingz/ask?context=${encodeURIComponent(`${spot?.label ?? ""} on the product page`)}`}>Ask about this element</Link>
-            </Button>
           </div>
+          <AskWingz context={`${spot?.label ?? ""} on the product page`} suggestions={["Which page loses the most money on mobile?"]} />
         </SheetContent>
       </Sheet>
     </AiPage>
@@ -116,7 +116,7 @@ export function WebsiteOverlayPage() {
 export function AgentVisitorsPage() {
   const stage = useAiFirstStore((s) => s.agentFix);
   const setStage = useAiFirstStore((s) => s.setAgentFix);
-  const log = useAiFirstStore((s) => s.log);
+  const log = useAiFirstStore((s) => s.record);
   const score = stage === "shipped" ? 4 : 3;
   return (
     <AiPage title="AI agent visitors" subtitle="Shopping agents that visit acme.com for people. Kept out of test results and reported here instead.">
@@ -141,7 +141,7 @@ export function AgentVisitorsPage() {
         <WingzCard>
           <WingzBadge>Wingz recommends</WingzBadge>
           <p className="text-base font-medium text-foreground">Make the size picker readable by agents</p>
-          <p className="text-sm text-muted-foreground">8 of 10 agent sessions stop at the size picker because sizes are images without labels. Adding text labels also helps people on mobile (Case #151). Estimated ₹80K a week.</p>
+          <p className="text-sm text-muted-foreground">8 of 10 agent sessions stop at the size picker because sizes are images without labels. Adding text labels also helps people on mobile (the size-label test on Home). Estimated ₹80K a week.</p>
           <div className="flex gap-2">
             <Button
               size="sm"
@@ -153,7 +153,7 @@ export function AgentVisitorsPage() {
               Create fix task
             </Button>
             <Button size="sm" variant="outline" asChild>
-              <Link to="/home/cases/151">Open Case #151</Link>
+              <Link to="/home/items/sizes">See the size-label test</Link>
             </Button>
           </div>
         </WingzCard>
@@ -179,7 +179,7 @@ export function AgentVisitorsPage() {
         <WingzCard>
           <Badge tone="green">Before and after</Badge>
           <p className="text-base font-medium text-foreground">Agents that add to cart: 0 → 4 of 10 sessions</p>
-          <p className="text-sm text-muted-foreground">Compared 30 days before the fix with 8–20 Dec. People on mobile also improved (see Case #151).</p>
+          <p className="text-sm text-muted-foreground">Compared 30 days before the fix with 8–20 Dec. People on mobile also improved (the size-label test).</p>
           <EvidenceFooter evidence={{ kind: "Measured", sources: ["Agent sessions", "Analytics"], confidence: "medium", asOf: "20 Dec" }} />
         </WingzCard>
       )}

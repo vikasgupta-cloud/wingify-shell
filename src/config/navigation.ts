@@ -18,13 +18,6 @@
 import type { LucideIcon } from "@/components/icons/protoLucide";
 import {
   Home,
-  CalendarCheck,
-  Plug,
-  Bell,
-  Sun,
-  Files,
-  CheckCircle2,
-  Shield,
   BarChart3,
   Activity,
   Headphones,
@@ -299,14 +292,8 @@ function dummyNav(
 export const NAV: NavItem[] = [
   { label: "Home", path: "/home", icon: Home, group: 1, sections: [
     { items: [
-      { label: "Today", path: "/home/today", icon: Sun, hideCreate: true },
-      { label: "Cases", path: "/home/cases", icon: Files, hideCreate: true },
-      { label: "Approvals", path: "/home/approvals", icon: CheckCircle2, hideCreate: true },
-      { label: "Goals", path: "/home/goals", icon: Target, hideCreate: true },
-      { label: "Business profile", path: "/home/business-profile", icon: Building2, hideCreate: true },
-      { label: "Watchlist", path: "/home/watchlist", icon: Eye, hideCreate: true },
-      { label: "Weekly review", path: "/home/weekly-review", icon: CalendarCheck, hideCreate: true },
-      { label: "Team activity", path: "/home/team-activity", icon: Users, hideCreate: true },
+      { label: "Wingz", path: "/home/wingz", icon: Sparkles, hideCreate: true },
+      { label: "Playbook", path: "/home/playbook", icon: BookOpen, hideCreate: true },
     ]},
     { heading: "Overview", items: [
       { label: "Dashboard", path: "/home/dashboard", icon: LayoutGrid, hideCreate: true },
@@ -323,17 +310,7 @@ export const NAV: NavItem[] = [
     group: 1,
     hideCreate: true,
     sections: [
-    { heading: "Assistant", items: [
-      { label: "Ask", path: "/wingz/ask", icon: Sparkles, hideCreate: true },
-      { label: "Chat", path: "/wingz/chat", icon: MessageSquare, hideCreate: true },
-    ]},
-    { heading: "Trust", items: [
-      { label: "What Wingz has learned", path: "/wingz/learned", icon: BookOpen, hideCreate: true },
-      { label: "Autonomy", path: "/wingz/autonomy", icon: Shield, hideCreate: true },
-      { label: "Activity", path: "/wingz/activity", icon: History, hideCreate: true },
-      { label: "Notifications", path: "/wingz/notifications", icon: Bell, hideCreate: true },
-      { label: "AI assistant access", path: "/wingz/ai-access", icon: Plug, hideCreate: true },
-    ]},
+    { heading: "Assistant", items: [{ label: "Chat", path: "/wingz/chat", icon: MessageSquare, hideCreate: true }]},
     { heading: "Automation", items: [
       { label: "Agents", path: "/wingz/agents", icon: Bot },
       { label: "Workflows", path: "/wingz/workflows", icon: GitBranch },

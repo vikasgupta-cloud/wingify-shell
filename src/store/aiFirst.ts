@@ -1,152 +1,108 @@
-// @summary Client-side state for the AI-first layer: decisions on findings, cases, tests and approvals,
-// learnings, autonomy levels, activity and the personal start page. "Demo" actions stand in for time passing.
+// @summary Client-side state for the AI-first prototype: where each item is, what Wingz did (log),
+// the playbook (goal, facts, rules, autonomy, how to reach you) and onboarding. Persisted per browser.
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { ActivityItem, AutonomyRule, Learning } from "@/data/aiFirst";
+import type { AutonomyLevel } from "@/data/aiFirst";
 
-export type StartPage = "today" | "dashboard";
-/** Bug path (flow 3): fix task sent → fix verified → closed. */
-export type FixStage = "sent" | "verified" | "closed";
-/** Test path (flows 6 and 8): draft → waiting for approval → live → result → rolled out (watching) → closed. */
-export type TestStage = "draft" | "pending" | "live" | "result" | "rolledOut" | "kept" | "closed";
+export type StartPage = "home" | "dashboard";
+export type LogEntry = { id: string; when: string; who: string; text: string };
+export type GoalEdit = { title: string; from: number; target: number; by: string; guardrail: string; owner: string; secondApprover: string };
+export type Rule = { id: string; text: string; from: string; early?: boolean };
+export type Reach = { limit: string; brief: string; channel: string; quiet: string };
 
-type AiFirstState = {
+type State = {
   startPage: StartPage;
-  dismissedFindings: Record<string, string>;
-  approvals: Record<string, "approved" | "declined">;
-  caseDecisions: Record<string, string>;
-  fixStage: Record<string, FixStage>;
-  testStage: Record<string, TestStage>;
-  comments: Record<string, { who: string; when: string; text: string }[]>;
-  removedLearnings: string[];
-  addedLearnings: Learning[];
-  addedActivity: ActivityItem[];
-  autonomy: Record<string, AutonomyRule["level"]>;
-  undone: string[];
-  /** Flow 1: welcome seen, onboarding finished, live findings not yet ready. */
   welcomed: boolean;
+  onboarded: boolean;
   dayOne: boolean;
-  /** Flow 2: answers to Wingz questions, business-profile edits and area owners. */
-  answers: Record<string, string>;
-  profile: Record<string, string>;
-  owners: Record<string, string>;
-  /** Flow 12: goal edits and new goals. */
-  goal: GoalEdit | null;
-  extraGoals: GoalEdit[];
-  /** Flow 13: the autonomy suggestion was answered. */
-  autonomySuggestion: "open" | "allowed" | "notNow";
-  /** Flow 4: pinned metrics, flow 9: notification settings, flow 16: agent fix stage. */
+  /** Step index per item; "dismiss" when set aside. */
+  step: Record<string, number | "dismiss">;
+  undone: string[];
+  comments: Record<string, { who: string; when: string; text: string }[]>;
+  log: LogEntry[];
   pinned: string[];
-  watchAlert: boolean;
-  notif: Record<string, boolean>;
-  notifPrefs: { briefTime: string; limit: string; quiet: string; channel: string };
-  agentFix: "none" | "sent" | "shipped";
-  /** Flows 7, 14, 15: Slack thread, connected assistants, test drafted in ChatGPT. */
-  slack: { asked: boolean; fixSent: boolean; replied: boolean };
-  chatgptConnected: boolean;
+  goal: GoalEdit | null;
+  facts: Record<string, string>;
+  rulesAdded: Rule[];
+  rulesRemoved: string[];
+  autonomy: Record<string, AutonomyLevel>;
+  reach: Reach;
+  assistants: string[];
   chatgptDraft: boolean;
+  slackReplied: boolean;
+  agentFix: "none" | "sent" | "shipped";
+
   setStartPage: (p: StartPage) => void;
-  dismissFinding: (id: string, reason: string) => void;
-  decideApproval: (id: string, d: "approved" | "declined") => void;
-  decideCase: (id: string, text: string) => void;
-  setFixStage: (id: string, stage: FixStage) => void;
-  setTestStage: (id: string, stage: TestStage) => void;
-  addComment: (caseId: string, text: string, who?: string) => void;
-  removeLearning: (id: string) => void;
-  addLearning: (l: Learning) => void;
-  log: (text: string, who?: string, undo?: boolean) => void;
-  setAutonomy: (id: string, level: AutonomyRule["level"]) => void;
-  undo: (id: string) => void;
   setWelcomed: () => void;
+  finishOnboarding: () => void;
   setDayOne: (v: boolean) => void;
-  answer: (id: string, value: string) => void;
-  setProfile: (label: string, value: string) => void;
-  setOwner: (area: string, person: string) => void;
+  goTo: (id: string, step: number | "dismiss") => void;
+  undo: (id: string) => void;
+  addComment: (itemId: string, text: string, who?: string) => void;
+  record: (text: string, who?: string) => void;
+  pin: (label: string) => void;
   saveGoal: (g: GoalEdit) => void;
-  addGoal: (g: GoalEdit) => void;
-  setAutonomySuggestion: (v: "open" | "allowed" | "notNow") => void;
-  pin: (id: string) => void;
-  setWatchAlert: (v: boolean) => void;
-  setNotif: (id: string, on: boolean) => void;
-  setNotifPrefs: (p: Partial<{ briefTime: string; limit: string; quiet: string; channel: string }>) => void;
-  setAgentFix: (v: "none" | "sent" | "shipped") => void;
-  setSlack: (p: Partial<{ asked: boolean; fixSent: boolean; replied: boolean }>) => void;
-  setChatgptConnected: (v: boolean) => void;
+  setFact: (label: string, value: string) => void;
+  addRule: (r: Rule) => void;
+  removeRule: (id: string) => void;
+  setAutonomy: (id: string, level: AutonomyLevel) => void;
+  setReach: (p: Partial<Reach>) => void;
+  connectAssistant: (name: string) => void;
   setChatgptDraft: (v: boolean) => void;
+  setSlackReplied: (v: boolean) => void;
+  setAgentFix: (v: "none" | "sent" | "shipped") => void;
   reset: () => void;
 };
 
-export type GoalEdit = { title: string; from: number; target: number; by: string; guardrail: string; owner: string; secondApprover: string };
-
 const initial = {
-  startPage: "today" as StartPage,
-  dismissedFindings: {},
-  approvals: {},
-  caseDecisions: {},
-  fixStage: {},
-  testStage: {},
-  comments: {},
-  removedLearnings: [],
-  addedLearnings: [],
-  addedActivity: [],
-  autonomy: {},
-  undone: [],
+  startPage: "home" as StartPage,
   welcomed: false,
+  onboarded: false,
   dayOne: false,
-  answers: {},
-  profile: {},
-  owners: {},
+  step: {} as Record<string, number | "dismiss">,
+  undone: [] as string[],
+  comments: {} as Record<string, { who: string; when: string; text: string }[]>,
+  log: [] as LogEntry[],
+  pinned: [] as string[],
   goal: null as GoalEdit | null,
-  extraGoals: [] as GoalEdit[],
-  autonomySuggestion: "open" as "open" | "allowed" | "notNow",
-  pinned: ["w1", "w2"] as string[],
-  watchAlert: false,
-  notif: {} as Record<string, boolean>,
-  notifPrefs: { briefTime: "9:00 AM", limit: "₹50,000 a week", quiet: "8 PM – 8 AM", channel: "Slack" },
-  agentFix: "none" as "none" | "sent" | "shipped",
-  slack: { asked: false, fixSent: false, replied: false },
-  chatgptConnected: false,
+  facts: {} as Record<string, string>,
+  rulesAdded: [] as Rule[],
+  rulesRemoved: [] as string[],
+  autonomy: {} as Record<string, AutonomyLevel>,
+  reach: { limit: "₹50,000 a week", brief: "9:00 AM", channel: "Slack", quiet: "8 PM – 8 AM" } as Reach,
+  assistants: ["Claude · Meera K.", "Cursor · Kabir N."],
   chatgptDraft: false,
+  slackReplied: false,
+  agentFix: "none" as "none" | "sent" | "shipped",
 };
 
-export const useAiFirstStore = create<AiFirstState>()(
+export const useAiFirstStore = create<State>()(
   persist(
     (set) => ({
       ...initial,
       setStartPage: (startPage) => set({ startPage }),
-      dismissFinding: (id, reason) => set((s) => ({ dismissedFindings: { ...s.dismissedFindings, [id]: reason } })),
-      decideApproval: (id, d) => set((s) => ({ approvals: { ...s.approvals, [id]: d } })),
-      decideCase: (id, text) => set((s) => ({ caseDecisions: { ...s.caseDecisions, [id]: text } })),
-      setFixStage: (id, stage) => set((s) => ({ fixStage: { ...s.fixStage, [id]: stage } })),
-      setTestStage: (id, stage) => set((s) => ({ testStage: { ...s.testStage, [id]: stage } })),
-      addComment: (caseId, text, who = "priya") =>
-        set((s) => ({ comments: { ...s.comments, [caseId]: [...(s.comments[caseId] ?? []), { who, when: "Just now", text }] } })),
-      removeLearning: (id) => set((s) => ({ removedLearnings: [...s.removedLearnings, id] })),
-      addLearning: (l) => set((s) => ({ addedLearnings: [...s.addedLearnings.filter((x) => x.id !== l.id), l] })),
-      log: (text, who = "priya", undo = false) =>
-        set((s) => ({ addedActivity: [{ id: `log-${Date.now()}`, when: "Just now", who, text, undo }, ...s.addedActivity] })),
-      setAutonomy: (id, level) => set((s) => ({ autonomy: { ...s.autonomy, [id]: level } })),
-      undo: (id) => set((s) => ({ undone: [...s.undone, id] })),
       setWelcomed: () => set({ welcomed: true }),
+      finishOnboarding: () => set({ onboarded: true, dayOne: true }),
       setDayOne: (dayOne) => set({ dayOne }),
-      answer: (id, value) => set((s) => ({ answers: { ...s.answers, [id]: value } })),
-      setProfile: (label, value) => set((s) => ({ profile: { ...s.profile, [label]: value } })),
-      setOwner: (area, person) => set((s) => ({ owners: { ...s.owners, [area]: person } })),
+      goTo: (id, step) => set((s) => ({ step: { ...s.step, [id]: step } })),
+      undo: (id) => set((s) => ({ undone: s.undone.includes(id) ? s.undone : [...s.undone, id] })),
+      addComment: (itemId, text, who = "priya") =>
+        set((s) => ({ comments: { ...s.comments, [itemId]: [...(s.comments[itemId] ?? []), { who, when: "Just now", text }] } })),
+      record: (text, who = "priya") => set((s) => ({ log: [{ id: `log-${Date.now()}-${s.log.length}`, when: "Just now", who, text }, ...s.log] })),
+      pin: (label) => set((s) => ({ pinned: s.pinned.includes(label) ? s.pinned : [...s.pinned, label] })),
       saveGoal: (goal) => set({ goal }),
-      addGoal: (g) => set((s) => ({ extraGoals: [...s.extraGoals, g] })),
-      setAutonomySuggestion: (autonomySuggestion) => set({ autonomySuggestion }),
-      pin: (id) => set((s) => ({ pinned: s.pinned.includes(id) ? s.pinned : [...s.pinned, id] })),
-      setWatchAlert: (watchAlert) => set({ watchAlert }),
-      setNotif: (id, on) => set((s) => ({ notif: { ...s.notif, [id]: on } })),
-      setNotifPrefs: (p) => set((s) => ({ notifPrefs: { ...s.notifPrefs, ...p } })),
-      setAgentFix: (agentFix) => set({ agentFix }),
-      setSlack: (p) => set((s) => ({ slack: { ...s.slack, ...p } })),
-      setChatgptConnected: (chatgptConnected) => set({ chatgptConnected }),
+      setFact: (label, value) => set((s) => ({ facts: { ...s.facts, [label]: value } })),
+      addRule: (r) => set((s) => ({ rulesAdded: [...s.rulesAdded.filter((x) => x.id !== r.id), r] })),
+      removeRule: (id) => set((s) => ({ rulesRemoved: [...s.rulesRemoved, id] })),
+      setAutonomy: (id, level) => set((s) => ({ autonomy: { ...s.autonomy, [id]: level } })),
+      setReach: (p) => set((s) => ({ reach: { ...s.reach, ...p } })),
+      connectAssistant: (name) => set((s) => ({ assistants: s.assistants.includes(name) ? s.assistants : [...s.assistants, name] })),
       setChatgptDraft: (chatgptDraft) => set({ chatgptDraft }),
+      setSlackReplied: (slackReplied) => set({ slackReplied }),
+      setAgentFix: (agentFix) => set({ agentFix }),
       reset: () => set(initial),
     }),
-    { name: "wingify-ai-first-v4" }
+    { name: "wingify-ai-first-v5" }
   )
 );
-

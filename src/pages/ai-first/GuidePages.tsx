@@ -8,23 +8,29 @@ import { Card } from "@/components/ui/card";
 import { useAiFirstStore } from "@/store/aiFirst";
 import { EvidenceFooter, WingzBadge } from "@/components/ai-first/parts";
 
-const FLOWS: [string, string, string, string][] = [
-  ["1", "Onboarding", "/welcome", "Welcome → Continue Setup → Get Started › Set up Wingz (4 tasks) → See what Wingz found → Today in day-one mode → Demo: 3 days later."],
-  ["2", "Business context", "/home/today", "Answer the Wingz question on Today → Business profile: edit a line, Answer now, owners by area → approve Meera's suggestion in Approvals → dismiss a finding as \"Against our brand rules\"."],
-  ["3", "Finding to decision (fix)", "/home/today", "Open the Safari 17 payment case → Ask about this case → Create fix task → Demo: fix ships → Close case."],
-  ["4", "Ask from anywhere", "/wingz/ask", "Ask \"Why did revenue dip on Tuesday?\" → pick the Tuesday → Pin chart → Not quite right (choose the scope) → Watchlist → Demo: a watched metric moves."],
-  ["5", "Collaborate on a case", "/home/cases/151", "Write a comment with @Meera or @Wingz. A Slack reply also lands here (flow 7)."],
-  ["6", "Approve and launch a test", "/home/cases/151", "Review test → Send for approval → Approvals → Approve → the test is live."],
-  ["7", "Act on a Slack alert", "/prototype/slack", "Ask why in the thread → Create fix task → Demo: Kabir replies → Open in Wingify (case shows the fix in progress and the reply)."],
-  ["8", "Test result to closed case", "/home/cases/151", "After flow 6: Demo: 11 days later → Review result → Roll out → Demo: 14 days later → learning saved."],
-  ["9", "Tune notifications", "/wingz/notifications", "Change the alert limit, daily brief time, quiet hours, start page; see the daily brief preview."],
-  ["10", "Weekly review", "/home/weekly-review", "Goal progress, measured vs estimated, what Wingz did on its own, approve what's waiting until All clear."],
-  ["11", "Website overlay", "/insights/website-overlay", "Click an element for its story; switch People / AI agents; Ask about this element."],
-  ["12", "Set a goal", "/home/goals", "Edit goal (target, guardrail, second approver) → Goal saved; New goal."],
-  ["13", "Wingz acts on its own, with undo", "/wingz/autonomy", "Allow with limits → Demo: Wingz launches a survey → Activity → Undo."],
-  ["14", "Connect an AI assistant", "/wingz/ai-access", "Connect an assistant → consent (90 days, data stays) → ChatGPT connected for Rahul."],
-  ["15", "Wingify inside ChatGPT", "/prototype/chatgpt", "Send twice: answer card, then a test draft → Send for approval → Approvals in Wingify. Toggle plain text for assistants without cards."],
-  ["16", "AI agent visitors", "/insights/ai-agents", "Create fix task → Demo: the fix ships → before and after, readiness 4 of 5."],
+// [number, name, start, what to click, taps for the person]
+const FLOWS: [string, string, string, string, string][] = [
+  ["1", "Onboarding", "/welcome", "Continue Setup → Let Wingz read my store → Looks right, start Wingz → Home in day-one mode.", "3 taps"],
+  ["2", "Fix a bug", "/home/wingz", "On the Safari card: Send to Kabir → Demo: fix ships. Wingz verifies and closes it.", "1 tap"],
+  ["3", "Launch a test, roll out the winner", "/home/wingz", "Size labels: Launch test → Demo: 11 days later → Roll out to everyone → Demo: 14 days later. Learning saved to the Playbook.", "2 taps"],
+  ["4", "Wingz acts on its own", "/home/wingz", "UAE survey is already running under autonomy → Undo, or Demo: 2 days later → Launch the UAE test.", "0–1 tap"],
+  ["5", "Answer one question", "/home/wingz", "Pick an answer on the UAE question. It becomes a rule in the Playbook.", "1 tap"],
+  ["6", "Ask Wingz", "/home/wingz", "Ask \"Why did revenue dip on Tuesday?\" → Pin to Home → Not quite → Remember for all answers.", "—"],
+  ["7", "Discuss with the team", "/home/items/sizes", "Expand any card → comment with @Meera or @Wingz.", "—"],
+  ["8", "Change what Wingz works from", "/home/playbook", "Edit the goal, a business fact, a rule, what Wingz may do on its own, how it reaches you. Everything Wingz did, with Undo.", "—"],
+  ["9", "Decide from Slack", "/prototype/slack", "Ask why → Send fix task to Kabir → Demo: Kabir replies. Home shows the same item moved on.", "1 tap"],
+  ["10", "Draft in ChatGPT, approve in Wingify", "/prototype/chatgpt", "Send twice → Send for approval → Home shows \"Launch Rahul's test?\".", "1 tap"],
+  ["11", "Wingz on a product page", "/web-experiment", "The strip shows decisions waiting for this product inline, plus Ask Wingz with the page as context.", "1 tap"],
+  ["12", "Website overlay", "/insights/website-overlay", "Click an element for its story and ask about it in place.", "—"],
+  ["13", "AI agent visitors", "/insights/ai-agents", "Create fix task → Demo: the fix ships → readiness 4 of 5.", "1 tap"],
+];
+
+const CHANGES: [string, string][] = [
+  ["Today, Cases, Approvals, Watchlist, Weekly review, Team activity, Notifications", "Home › Wingz: one list of decisions (Needs you), what Wingz is handling (Wingz is on it) and Done"],
+  ["Goals, Business profile, What Wingz has learned, Autonomy, Activity, AI assistant access, notification settings", "Home › Playbook: one page, all editable in place"],
+  ["Ask (separate from Chat)", "Ask Wingz on Home and in a side panel on every product page; Wingz chat stays for long conversations"],
+  ["Review test → Send for approval → Approvals → Approve", "One tap on the card: Launch test (the second approver is asked only for site-wide changes)"],
+  ["Close case after a fix", "Wingz verifies the fix and closes it itself"],
 ];
 
 export function PrototypeGuidePage() {
@@ -36,7 +42,7 @@ export function PrototypeGuidePage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
             <h1 className="font-title text-3xl font-semibold tracking-tight text-foreground">Wingify AI-first · prototype guide</h1>
-            <p className="text-sm text-muted-foreground">16 flows from the Figma file, on dummy data for Acme Fashion. "Demo:" buttons stand in for time passing. Progress is saved in this browser.</p>
+            <p className="text-sm text-muted-foreground">Wingz does the work; you make one decision per piece of work. Dummy data for Acme Fashion. "Demo:" buttons stand in for time passing. Progress is saved in this browser.</p>
           </div>
           <div className="flex gap-2">
             <Button
@@ -50,28 +56,40 @@ export function PrototypeGuidePage() {
               Reset and start at sign-up
             </Button>
             <Button size="sm" asChild>
-              <Link to="/home/today">Open the app</Link>
+              <Link to="/home/wingz">Open the app</Link>
             </Button>
           </div>
         </div>
         <Card className="divide-y divide-border shadow-none">
-          {FLOWS.map(([n, name, to, how]) => (
-            <div key={n} className="grid gap-3 px-5 py-4 sm:grid-cols-[40px_220px_1fr_auto] sm:items-center">
+          {FLOWS.map(([n, name, to, how, taps]) => (
+            <div key={n} className="grid gap-3 px-5 py-4 sm:grid-cols-[40px_220px_1fr_72px_auto] sm:items-center">
               <span className="text-sm text-muted-foreground">{n}</span>
               <span className="text-sm font-medium text-foreground">{name}</span>
               <span className="text-sm text-muted-foreground">{how}</span>
+              <span className="text-xs text-muted-foreground">{taps}</span>
               <Button size="sm" variant="outline" asChild>
                 <Link to={to}>Start</Link>
               </Button>
             </div>
           ))}
         </Card>
+        <div className="space-y-3">
+          <h2 className="text-base font-semibold text-foreground">What changed from the first version</h2>
+          <Card className="divide-y divide-border shadow-none">
+            {CHANGES.map(([from, to]) => (
+              <div key={from} className="grid gap-2 px-5 py-3 text-sm sm:grid-cols-2">
+                <span className="text-muted-foreground line-through decoration-border">{from}</span>
+                <span className="text-foreground">{to}</span>
+              </div>
+            ))}
+          </Card>
+        </div>
         <div className="flex flex-wrap gap-3">
           <Button variant="outline" size="sm" asChild>
             <Link to="/prototype/edge-states">Edge states and mobile</Link>
           </Button>
           <Button variant="ghost" size="sm" asChild>
-            <Link to="/home/dashboard">Classic Dashboard with the Today card</Link>
+            <Link to="/home/dashboard">Classic Dashboard with the Wingz card</Link>
           </Button>
         </div>
       </div>
@@ -145,7 +163,7 @@ export function EdgeStatesPage() {
           </State>
           <State id="E8" title="Data source stopped syncing" when="GA4, Shopify or Segment fails">
             <Badge tone="cherry">GA4 stopped syncing</Badge>
-            <p className="text-sm text-foreground">3 findings since 6:12 AM may be incomplete and are marked on Today.</p>
+            <p className="text-sm text-foreground">3 findings since 6:12 AM may be incomplete and are marked on Home.</p>
             <Button size="sm">Reconnect GA4</Button>
           </State>
           <State id="E9" title="Nothing needs you" when="no open decisions">
@@ -172,9 +190,9 @@ export function EdgeStatesPage() {
           <h2 className="text-lg font-semibold text-foreground">Mobile</h2>
           <div className="flex flex-wrap gap-8">
             {[
-              ["Alert with actions", ["Case #158 · checkout", "Payment page broken on Safari 17", "−₹2.4L / week · measured"], ["Create fix task", "Assign to someone", "Open on desktop later"]],
-              ["Approvals", ["Approvals (2)", "Launch: size labels · Meera K.", "UAE duties in cart · Rahul M."], ["Approve", "Review"]],
-              ["Daily brief", ["Good morning, Priya", "Payment page broken on Safari 17", "Bounce on /sale up 4% (below limit)", "Wingz held back 1 alert"], ["Open Today"]],
+              ["Alert with actions", ["Bug · checkout", "Payment page broken on Safari 17", "−₹2.4L / week · measured"], ["Send to Kabir", "Not now"]],
+              ["Needs you", ["Needs you (2)", "Launch the size-label test?", "Which pages matter for UAE?"], ["Launch test", "Answer"]],
+              ["Daily brief", ["Good morning, Priya", "Payment page broken on Safari 17", "Bounce on /sale up 4% (below limit)", "Wingz held back 1 alert"], ["Open Wingz home"]],
             ].map(([title, lines, btns]) => (
               <div key={String(title)} className="space-y-2">
                 <p className="text-sm font-medium text-foreground">{String(title)}</p>

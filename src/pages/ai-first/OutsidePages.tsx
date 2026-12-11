@@ -1,17 +1,16 @@
-// @summary Wingz outside Wingify, as mock screens: flow 7 (Slack alert), flow 14 (connect an AI assistant via MCP)
-// and flow 15 (Wingify inside ChatGPT). Actions here update the same prototype state as the app.
+// @summary Wingz outside Wingify, as mock screens: flow 7 (Slack alert), and flow 15 (Wingify inside ChatGPT). Actions here update the same prototype state as the app.
 
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { caseById } from "@/data/aiFirst";
+import { itemById } from "@/data/aiFirst";
+import { useItemActions, useLiveItem } from "@/components/ai-first/items";
 import { useAiFirstStore } from "@/store/aiFirst";
-import { AiPage, EvidenceFooter, PersonChip, PlainCard, SectionTitle, WingzBadge, WingzCard } from "@/components/ai-first/parts";
+import { EvidenceFooter, WingzBadge } from "@/components/ai-first/parts";
 
 function MockFrame({ label, children, back = "/prototype" }: { label: string; children: ReactNode; back?: string }) {
   return (
@@ -43,12 +42,15 @@ function Msg({ who, time, children, bot }: { who: string; time: string; children
 
 /** Flow 7 — an alert in Slack: ask why in the thread, create the fix task, the case updates. */
 export function SlackMockPage() {
-  const slack = useAiFirstStore((s) => s.slack);
-  const setSlack = useAiFirstStore((s) => s.setSlack);
-  const setFix = useAiFirstStore((s) => s.setFixStage);
+  const [asked, setAsked] = useState(false);
+  const replied = useAiFirstStore((s) => s.slackReplied);
+  const setReplied = useAiFirstStore((s) => s.setSlackReplied);
   const addComment = useAiFirstStore((s) => s.addComment);
-  const log = useAiFirstStore((s) => s.log);
-  const c = caseById("158")!;
+  const actions = useItemActions();
+  const live = useLiveItem("safari");
+  const c = itemById("safari")!;
+  const fixSent = !live || live.index > 0;
+  const slack = { asked, fixSent, replied };
   return (
     <MockFrame label="Slack">
       <Card className="mx-auto max-w-5xl overflow-hidden shadow-none">
@@ -67,28 +69,26 @@ export function SlackMockPage() {
               <div className="space-y-2 rounded-md border-l-4 border-[var(--danger-fg)] bg-background p-3">
                 <p className="text-sm font-semibold text-foreground">Payment page doesn't load on Safari 17 after release 4.13</p>
                 <p className="text-sm text-foreground">Purchase conversion on Safari 17: 2.3% → 0.4% since 8:30 AM. 31% of checkouts use Safari 17. About ₹2.4L a week at risk.</p>
-                <EvidenceFooter evidence={c.evidenceFooter} />
-                <p className="text-xs text-muted-foreground">@Priya, you own checkout · Case #158</p>
+                <EvidenceFooter evidence={c.steps[0].evidence!} />
+                <p className="text-xs text-muted-foreground">@Priya, you own checkout</p>
                 <div className="flex flex-wrap gap-2">
                   <Button
                     size="sm"
                     disabled={slack.fixSent}
                     onClick={() => {
-                      setSlack({ fixSent: true });
-                      setFix("158", "sent");
-                      log("Created fix task for Case #158 from Slack; sent to Kabir N.");
+                      actions.decide("safari", c.steps[0].options![0]);
                     }}
                   >
-                    {slack.fixSent ? "Fix task sent" : "Create fix task"}
+                    {slack.fixSent ? "Fix task sent" : "Send fix task to Kabir"}
                   </Button>
-                  <Button size="sm" variant="outline" disabled={slack.asked} onClick={() => setSlack({ asked: true })}>
+                  <Button size="sm" variant="outline" disabled={slack.asked} onClick={() => setAsked(true)}>
                     Ask why
                   </Button>
                   <Button size="sm" variant="ghost">
                     Not urgent
                   </Button>
                   <Button size="sm" variant="ghost" asChild>
-                    <Link to="/home/cases/158">Open in Wingify</Link>
+                    <Link to="/home/items/safari">Open in Wingify</Link>
                   </Button>
                 </div>
               </div>
@@ -108,7 +108,7 @@ export function SlackMockPage() {
                 )}
                 {slack.fixSent && (
                   <Msg who="Wingz" time="9:16 AM" bot>
-                    <p className="text-sm text-foreground">Fix task sent to @Kabir N. with the error, affected browsers and 3 recordings. I'll check Safari 17 checkouts once a fix ships. Case #158 is updated.</p>
+                    <p className="text-sm text-foreground">Fix task sent to @Kabir N. with the error, affected browsers and 3 recordings. I'll check Safari 17 checkouts once a fix ships. Wingify Home is updated.</p>
                   </Msg>
                 )}
                 {slack.fixSent && !slack.replied && (
@@ -118,8 +118,8 @@ export function SlackMockPage() {
                       variant="ghost"
                       className="text-muted-foreground"
                       onClick={() => {
-                        setSlack({ replied: true });
-                        addComment("158", "On it. Rolling a fix as 4.13.1, should be live by 1 PM. (via Slack)", "kabir");
+                        setReplied(true);
+                        addComment("safari", "On it. Rolling a fix as 4.13.1, should be live by 1 PM. (via Slack)", "kabir");
                       }}
                     >
                       Demo: Kabir replies in the thread
@@ -129,7 +129,7 @@ export function SlackMockPage() {
                 {slack.replied && (
                   <Msg who="Kabir N." time="9:31 AM">
                     <p className="text-sm text-foreground">On it. Rolling a fix as 4.13.1, should be live by 1 PM.</p>
-                    <p className="text-xs text-muted-foreground">Synced to Case #158 discussion</p>
+                    <p className="text-xs text-muted-foreground">Synced to the comments in Wingify</p>
                   </Msg>
                 )}
               </div>
@@ -141,109 +141,11 @@ export function SlackMockPage() {
   );
 }
 
-/** Flow 14 — connect an AI assistant (MCP): consent shows what it can do, how long, and where data stays. */
-export function AiAccessPage() {
-  const connected = useAiFirstStore((s) => s.chatgptConnected);
-  const setConnected = useAiFirstStore((s) => s.setChatgptConnected);
-  const log = useAiFirstStore((s) => s.log);
-  const [open, setOpen] = useState(false);
-  const rows = [
-    { name: "Claude", who: "meera", last: "Yesterday" },
-    { name: "Cursor", who: "kabir", last: "3 Dec" },
-    ...(connected ? [{ name: "ChatGPT", who: "rahul", last: "Just now" }] : []),
-  ];
-  return (
-    <AiPage title="AI assistant access" subtitle="Let people use Wingify from ChatGPT, Claude and other assistants (MCP). Assistants can read, ask and draft; anything that changes the website is approved in Wingify.">
-      <PlainCard>
-        <SectionTitle
-          action={
-            <Button size="sm" onClick={() => setOpen(true)} disabled={connected}>
-              Connect an assistant
-            </Button>
-          }
-        >
-          Connected assistants ({rows.length})
-        </SectionTitle>
-        <div className="divide-y divide-border">
-          {rows.map((r) => (
-            <div key={r.name} className="flex flex-wrap items-center justify-between gap-4 py-3">
-              <div className="flex items-center gap-4">
-                <span className="w-24 text-sm font-medium text-foreground">{r.name}</span>
-                <PersonChip id={r.who} />
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs text-muted-foreground">Last used {r.last}</span>
-                <Button size="sm" variant="ghost">
-                  Disconnect
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </PlainCard>
-      <PlainCard>
-        <SectionTitle>What assistants may do</SectionTitle>
-        <div className="divide-y divide-border">
-          {[
-            ["Read reports, cases and findings", true],
-            ["Ask Wingz questions", true],
-            ["Draft tests and surveys (approved in Wingify)", true],
-            ["Launch, roll out or change the website", false],
-          ].map(([l, on]) => (
-            <div key={String(l)} className="flex items-center justify-between py-3">
-              <span className="text-sm text-foreground">{l}</span>
-              <Switch checked={Boolean(on)} disabled />
-            </div>
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground">Every action is logged in Activity as "via ChatGPT" (or the assistant used).</p>
-      </PlainCard>
-      {connected && (
-        <WingzCard>
-          <p className="text-sm text-foreground">Rahul connected ChatGPT. Try it as Rahul:</p>
-          <Button size="sm" className="w-fit" asChild>
-            <Link to="/prototype/chatgpt">Open ChatGPT (mock)</Link>
-          </Button>
-        </WingzCard>
-      )}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Allow ChatGPT to use Wingify?</DialogTitle>
-            <DialogDescription>Signed in as Rahul M. · Acme Fashion</DialogDescription>
-          </DialogHeader>
-          <ul className="space-y-1 text-sm text-foreground">
-            <li>• Read reports, cases and findings you can see</li>
-            <li>• Ask Wingz questions and draft tests</li>
-            <li>• It cannot launch tests or change your website</li>
-          </ul>
-          <p className="text-xs text-muted-foreground">Access lasts 90 days, then ChatGPT asks again. Data stays in your Wingify data centre; ChatGPT only receives the answers you ask for. Disconnect any time.</p>
-          <DialogFooter>
-            <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => {
-                setConnected(true);
-                log("Connected ChatGPT (MCP) for Rahul M.", "rahul");
-                setOpen(false);
-              }}
-            >
-              Allow
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </AiPage>
-  );
-}
-
 /** Flow 15 — Wingify inside ChatGPT: answer card, test draft, approval happens in Wingify. */
 export function ChatgptMockPage() {
   const draft = useAiFirstStore((s) => s.chatgptDraft);
   const setDraft = useAiFirstStore((s) => s.setChatgptDraft);
-  const log = useAiFirstStore((s) => s.log);
+  const log = useAiFirstStore((s) => s.record);
   const [step, setStep] = useState(0);
   const [plain, setPlain] = useState(false);
   const [text, setText] = useState("");
@@ -271,7 +173,7 @@ export function ChatgptMockPage() {
               <pre className="whitespace-pre-wrap rounded-md bg-muted/50 p-4 text-sm text-foreground">{`Wingify (via MCP)
 9% of searches on acme.com return nothing (last 30 days). Top terms: "kurta set", "block heels", "co-ord".
 Measured · Sources: Analytics · Confidence: high · As of 9 Dec
-Open in Wingify → app.wingify.com/home/cases/148`}</pre>
+Open in Wingify → app.wingify.com/home/wingz`}</pre>
             ) : (
               <div className="space-y-3 rounded-xl border border-border p-4">
                 <div className="flex items-center gap-2">
@@ -295,7 +197,7 @@ Open in Wingify → app.wingify.com/home/cases/148`}</pre>
                 </table>
                 <EvidenceFooter evidence={{ kind: "Measured", sources: ["Analytics"], confidence: "high", asOf: "9 Dec" }} />
                 <Button size="sm" variant="outline" asChild>
-                  <Link to="/home/cases/148">Open in Wingify</Link>
+                  <Link to="/home/wingz">Open in Wingify</Link>
                 </Button>
               </div>
             )}
@@ -312,7 +214,7 @@ Open in Wingify → app.wingify.com/home/cases/148`}</pre>
               <p className="text-sm text-muted-foreground">Audience: all visitors who search · Metric: purchase conversion · Guardrail: average order value · About 9 days at 50/50.</p>
               <p className="text-xs text-muted-foreground">Assistants can draft. Launching is approved in Wingify by the goal owner.</p>
               {draft ? (
-                <Badge tone="berry">Sent to Priya S. in Approvals</Badge>
+                <Badge tone="berry">Sent to Priya S. on Wingify Home</Badge>
               ) : (
                 <Button
                   size="sm"
@@ -326,7 +228,7 @@ Open in Wingify → app.wingify.com/home/cases/148`}</pre>
               )}
               {draft && (
                 <Button size="sm" variant="ghost" asChild>
-                  <Link to="/home/approvals">Open Approvals as Priya</Link>
+                  <Link to="/home/wingz">Open Wingify Home as Priya</Link>
                 </Button>
               )}
             </div>

@@ -1,29 +1,47 @@
-// @summary Wingz inside existing product pages (P2–P10): a strip above each page with what Wingz adds there.
-// The product pages themselves stay unchanged; withWingz() wraps them in the route registry.
+// @summary Wingz inside existing product pages: one line on what Wingz noticed here, the decision inline when
+// one is waiting (the same item as on Home), and Ask Wingz with this page as context. Product pages stay unchanged.
 
 import { useState, type ComponentType, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CaseLink, EvidenceFooter, WingzBadge, WingzCard } from "./parts";
+import { WingzPanelButton } from "./AskWingz";
+import { useItemActions, useLiveItems } from "./items";
+import { ItemLink, StateBadge, WingzBadge } from "./parts";
 
-function Strip({ title, children }: { title: string; children: ReactNode }) {
+function Strip({ title, context, items = [], suggestions, children }: { title: string; context: string; items?: string[]; suggestions?: string[]; children?: ReactNode }) {
   const [hidden, setHidden] = useState(false);
+  const live = useLiveItems().filter((l) => items.includes(l.item.id) && !l.undone);
+  const actions = useItemActions();
   if (hidden) return null;
   return (
     <div className="px-12 pt-8">
-      <WingzCard>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <WingzBadge>Wingz</WingzBadge>
-            <span className="text-sm font-medium text-foreground">{title}</span>
-          </div>
+      <div className="space-y-3 rounded-xl border border-border p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <WingzBadge>Wingz</WingzBadge>
+          <span className="flex-1 text-sm text-foreground">{title}</span>
+          <WingzPanelButton context={context} suggestions={suggestions} />
           <Button size="sm" variant="ghost" onClick={() => setHidden(true)}>
             Hide
           </Button>
         </div>
+        {live.map(({ item, step }) => (
+          <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-lg bg-highlight-bg px-4 py-3" data-strip-item={item.id}>
+            <StateBadge state={step.state} />
+            <span className="min-w-48 flex-1 text-sm text-foreground">{step.headline}</span>
+            {step.state === "needs" &&
+              step.options
+                ?.filter((o) => o.next !== "dismiss")
+                .slice(0, 2)
+                .map((o) => (
+                  <Button key={o.label} size="sm" variant={o.primary ? "default" : "outline"} onClick={() => actions.decide(item.id, o)}>
+                    {o.label}
+                  </Button>
+                ))}
+            <ItemLink id={item.id}>Details</ItemLink>
+          </div>
+        ))}
         {children}
-      </WingzCard>
+      </div>
     </div>
   );
 }
@@ -39,62 +57,32 @@ export function withWingz(Page: ComponentType, StripBody: ComponentType) {
   };
 }
 
-const row = "flex flex-wrap items-center justify-between gap-3 rounded-md bg-background px-4 py-3";
-
 export function WebExperimentationStrip() {
   return (
-    <Strip title="3 tests worth running next, from your open cases">
-      <div className="grid gap-3 md:grid-cols-3">
-        {[
-          ["Size labels on product images", "151", "Mobile add-to-cart −6% on product pages", "/web-experiment/review/151"],
-          ["Search: show close matches", "148", "9% of searches return nothing", "/home/cases/148"],
-          ["UAE: show duties in the cart", "155", "UAE exits at shipping doubled", "/home/cases/155"],
-        ].map(([t, c, d, to]) => (
-          <div key={t} className="space-y-2 rounded-md bg-background p-4">
-            <p className="text-sm font-medium text-foreground">{t}</p>
-            <p className="text-xs text-muted-foreground">
-              <CaseLink id={c} /> · {d}
-            </p>
-            <Button size="sm" variant="outline" asChild>
-              <Link to={to}>Review test draft</Link>
-            </Button>
-          </div>
-        ))}
-      </div>
-      <p className="text-xs text-muted-foreground">Running campaigns: "Search no-results suggestions" is too early to call (about 6 more days). "Inline coupon validation" was rolled out on 5 Dec and is being watched until 19 Dec.</p>
-    </Strip>
+    <Strip
+      title="Wingz drafts tests from what it finds, and asks you once to launch. 2 are ready."
+      context="Web experimentation"
+      items={["sizes", "uae", "search"]}
+      suggestions={["Which running test is closest to a result?", "How are we doing on the goal?"]}
+    />
   );
 }
 
 export function RecordingsStrip() {
   return (
-    <Strip title="Wingz watched 4,200 sessions: 3 patterns in mobile checkout this week">
-      <div className="space-y-2">
-        <div className={row}>
-          <span className="text-sm text-foreground">Size guide opened and closed within 3 s (612 sessions)</span>
-          <CaseLink id="151" />
-        </div>
-        <div className={row}>
-          <span className="text-sm text-foreground">Payment page stays blank on Safari 17 (1,140 sessions, today)</span>
-          <CaseLink id="158" />
-        </div>
-        <div className={row}>
-          <span className="text-sm text-foreground">Rage taps on "Apply" in the UAE (88 sessions) · new, not yet a case</span>
-          <Button size="sm" variant="outline">
-            Open a case
-          </Button>
-        </div>
-      </div>
-      <p className="text-xs text-muted-foreground">Each recording below opens at its "Wingz moment", the second where the pattern happens.</p>
-    </Strip>
+    <Strip
+      title="Wingz watched 4,200 sessions this week. Each recording below opens at the second the problem happens."
+      context="Session recordings"
+      items={["safari"]}
+      suggestions={["Show sessions where shoppers left at the size picker", "Why did revenue dip on Tuesday?"]}
+    />
   );
 }
 
 export function HeatmapsStrip() {
   return (
-    <Strip title="See money, not just clicks: the website overlay">
-      <p className="text-sm text-foreground">The size picker on product pages loses about ₹1.2L a week on mobile; the free-shipping offer is seen by only 28% of visitors.</p>
-      <Button size="sm" className="w-fit" asChild>
+    <Strip title="See money, not just clicks: the size picker loses about ₹1.2L a week on mobile." context="Heatmaps" items={["sizes"]}>
+      <Button size="sm" variant="outline" className="w-fit" asChild>
         <Link to="/insights/website-overlay">Open website overlay</Link>
       </Button>
     </Strip>
@@ -102,113 +90,34 @@ export function HeatmapsStrip() {
 }
 
 export function SurveysStrip() {
-  return (
-    <Strip title="Coupon trouble: complaints stopped after the 28 Nov fix">
-      <div className={row}>
-        <div className="space-y-1">
-          <p className="text-sm text-foreground">"Coupon trouble · checkout" · launched by Wingz (survey autonomy, allowed by Priya on 20 Nov)</p>
-          <p className="text-xs text-muted-foreground">Since the fix, 4 of 37 answers mention coupons (was 61%). Ending it can't be undone; answers are kept.</p>
-        </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline">
-            End survey on 12 Dec
-          </Button>
-          <Button size="sm" variant="ghost">
-            Keep it running
-          </Button>
-        </div>
-      </div>
-      <div className={row}>
-        <span className="text-sm text-foreground">"Size fit · product page" · drafted by Wingz from Case #151, waiting for your review</span>
-        <Button size="sm" variant="outline">
-          Review draft
-        </Button>
-      </div>
-    </Strip>
-  );
+  return <Strip title="Wingz runs small surveys on its own (up to 2,000 visitors) and stops them if they hurt checkout." context="Surveys" items={["uae", "survey-paused"]} />;
 }
 
 export function FlagRolloutStrip() {
   return (
-    <Strip title="Roll-out guard: new-checkout-api at 25%, all guardrails healthy">
-      <div className="grid gap-2 md:grid-cols-3">
-        {[
-          ["Checkout completion", "64.1% vs 64.3% without the flag"],
-          ["Payment errors", "0.4% vs 0.4%"],
-          ["Page load (p75)", "1.9 s vs 2.0 s"],
-        ].map(([k, v]) => (
-          <div key={k} className="rounded-md bg-background p-3">
-            <p className="text-xs text-muted-foreground">{k}</p>
-            <p className="text-sm text-foreground">{v}</p>
-          </div>
-        ))}
-      </div>
-      <p className="text-sm text-foreground">Safe to go to 50% on 10 Dec. If a guardrail breaks, Wingz pauses at the current stage and tells the flag owner (Kabir N.). Allowed by Priya on 20 Nov.</p>
-      <EvidenceFooter evidence={{ kind: "Measured", sources: ["Feature flag events", "Analytics"], confidence: "high", asOf: "9 Dec, 9:00 AM" }} />
-    </Strip>
+    <Strip
+      title="new-checkout-api is at 25% and all guardrails are healthy. Wingz will move it to 50% on 10 Dec, and pause it if a guardrail breaks."
+      context="Feature flag roll-out"
+      suggestions={["What would make you pause this roll-out?"]}
+    />
   );
 }
 
 export function SegmentsStrip() {
-  return (
-    <Strip title="3 segments behave differently from everyone else">
-      {[
-        ["AI agent visitors", "3% of sessions, 0 purchases; already excluded from test results"],
-        ["Android coupon users", "Converted 34% less before the 28 Nov fix; worth watching for 2 more weeks"],
-        ["UAE mobile, first visit", "Leave at shipping 2× more than India"],
-      ].map(([t, d]) => (
-        <div key={t} className={row}>
-          <div>
-            <p className="text-sm font-medium text-foreground">{t}</p>
-            <p className="text-xs text-muted-foreground">{d}</p>
-          </div>
-          <Button size="sm" variant="outline">
-            Create segment
-          </Button>
-        </div>
-      ))}
-    </Strip>
-  );
+  return <Strip title="3 segments behave differently: AI agent visitors, Android coupon users and UAE first-time mobile visitors." context="Segments" />;
 }
 
 export function PlanStrip() {
-  return (
-    <Strip title="One record, two views: confident Wingz findings arrive here as observations">
-      {[
-        ["Mobile shoppers close the size guide within 3 s", "151", "Hypothesis drafted: size labels on images"],
-        ["Payment page blank on Safari 17 since 4.13", "158", "Bug: fix task, no hypothesis needed"],
-        ["UAE shoppers want duties before paying", "155", "Hypothesis drafted: duties in the cart"],
-      ].map(([t, c, h]) => (
-        <div key={t} className={row}>
-          <div>
-            <p className="text-sm text-foreground">{t}</p>
-            <p className="text-xs text-muted-foreground">{h}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge tone="berry" size="sm">
-              From Wingz
-            </Badge>
-            <CaseLink id={c} />
-          </div>
-        </div>
-      ))}
-      <p className="text-xs text-muted-foreground">Editing an observation updates its case, and the other way round. Low-confidence findings stay in Today until they firm up.</p>
-    </Strip>
-  );
+  return <Strip title="Wingz findings arrive here as observations; the decisions behind them are on Home." context="Plan · observations" items={["sizes", "uae"]} />;
 }
 
 export function AnalyticsStrip() {
   return (
-    <Strip title="The biggest change this week: checkout payment step on Safari 17">
-      <p className="text-sm text-foreground">Payment-step completion on Safari 17 fell from 71% to 12% today, after release 4.13. It's Case #158; a fix task is the recommended next step.</p>
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" asChild>
-          <Link to="/home/cases/158">Open Case #158</Link>
-        </Button>
-        <Button size="sm" variant="ghost" asChild>
-          <Link to="/wingz/ask?context=Checkout funnel">Ask about this report</Link>
-        </Button>
-      </div>
-    </Strip>
+    <Strip
+      title="The biggest change this week: the Safari 17 payment step."
+      context="Analytics overview"
+      items={["safari"]}
+      suggestions={["Why did revenue dip on Tuesday?", "Which page loses the most money on mobile?"]}
+    />
   );
 }

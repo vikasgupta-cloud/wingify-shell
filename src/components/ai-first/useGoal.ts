@@ -1,4 +1,4 @@
-// @summary The quarter's goal with any edits from Goals applied.
+// @summary The quarter's goal with any edits from the Playbook applied.
 
 import { GOAL } from "@/data/aiFirst";
 import { useAiFirstStore } from "@/store/aiFirst";

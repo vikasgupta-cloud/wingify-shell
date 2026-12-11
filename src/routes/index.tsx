@@ -25,17 +25,12 @@ import ShopifyMarketplacePage from "../pages/shopify-app/MarketplacePage";
 import ShopifyAdminHomePage from "../pages/shopify-app/AdminHomePage";
 import ShopifyInstallPage from "../pages/shopify-app/InstallPage";
 import PlaceholderPage from "../pages/PlaceholderPage";
-import TodayPage from "../pages/ai-first/TodayPage";
-import CasesPage from "../pages/ai-first/CasesPage";
-import CasePage from "../pages/ai-first/CasePage";
-import ApprovalsPage from "../pages/ai-first/ApprovalsPage";
-import GoalsPage from "../pages/ai-first/GoalsPage";
-import BusinessProfilePage from "../pages/ai-first/BusinessProfilePage";
-import { ActivityPage, AutonomyPage, LearnedPage } from "../pages/ai-first/WingzTrustPages";
 import StartPageRedirect from "../pages/ai-first/StartPageRedirect";
-import { TestResultPage, TestReviewPage } from "../pages/ai-first/TestPages";
+import WingzHomePage from "../pages/ai-first/WingzHomePage";
+import PlaybookPage from "../pages/ai-first/PlaybookPage";
+import ItemPage from "../pages/ai-first/ItemPage";
 import WelcomePage from "../pages/ai-first/WelcomePage";
-import { AiAccessPage, ChatgptMockPage, SlackMockPage } from "../pages/ai-first/OutsidePages";
+import { ChatgptMockPage, SlackMockPage } from "../pages/ai-first/OutsidePages";
 import { EdgeStatesPage, PrototypeGuidePage } from "../pages/ai-first/GuidePages";
 import {
   AnalyticsStrip,
@@ -48,8 +43,6 @@ import {
   WebExperimentationStrip,
   withWingz,
 } from "../components/ai-first/ProductStrips";
-import { AskPage, TeamActivityPage, WatchlistPage } from "../pages/ai-first/AskPages";
-import { NotificationsPage, WeeklyReviewPage } from "../pages/ai-first/NotifyPages";
 import { AgentVisitorsPage, WebsiteOverlayPage } from "../pages/ai-first/InsightsPages";
 import WebExperimentation from "../pages/WebExperimentation";
 import ConfigPage from "../pages/config/ConfigPage";
@@ -150,14 +143,8 @@ function LegacyPathPrefixRedirect({
 
 // Built pages, keyed by leaf path. Everything else falls back to PlaceholderPage.
 const PAGES: Partial<Record<string, ComponentType>> = {
-  "/home/today": TodayPage,
-  "/home/cases": CasesPage,
-  "/home/approvals": ApprovalsPage,
-  "/home/goals": GoalsPage,
-  "/home/business-profile": BusinessProfilePage,
-  "/home/watchlist": WatchlistPage,
-  "/home/weekly-review": WeeklyReviewPage,
-  "/home/team-activity": TeamActivityPage,
+  "/home/wingz": WingzHomePage,
+  "/home/playbook": PlaybookPage,
   "/insights/website-overlay": WebsiteOverlayPage,
   "/insights/ai-agents": AgentVisitorsPage,
   "/home/dashboard": DashboardPage,
@@ -380,9 +367,14 @@ for (const item of [...NAV, ...COMMERCE_NAV]) {
 }
 
 // AI-first: one case page per case (inside AppLayout, so the Home sub-nav stays).
-pageRoutes.push({ path: "/home/cases/:caseId", element: <CasePage /> });
-pageRoutes.push({ path: "/web-experiment/review/:caseId", element: <TestReviewPage /> });
-pageRoutes.push({ path: "/web-experiment/result/:caseId", element: <TestResultPage /> });
+pageRoutes.push({ path: "/home/items/:id", element: <ItemPage /> });
+// Earlier AI-first URLs, merged into Home › Wingz and Playbook.
+for (const old of ["/home/today", "/home/cases", "/home/cases/:id", "/home/approvals", "/home/watchlist", "/home/weekly-review", "/home/team-activity"]) {
+  pageRoutes.push({ path: old, element: <Navigate to="/home/wingz" replace /> });
+}
+for (const old of ["/home/goals", "/home/business-profile"]) {
+  pageRoutes.push({ path: old, element: <Navigate to="/home/playbook" replace /> });
+}
 
 // Reports view of the web-experiment detail surface — same shell, own URL.
 detailRoutes.push({
@@ -661,12 +653,12 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/wingz/chat" replace /> },
           { path: "chat", element: <WingzChatPage /> },
-          { path: "learned", element: <LearnedPage /> },
-          { path: "ask", element: <AskPage /> },
-          { path: "notifications", element: <NotificationsPage /> },
-          { path: "ai-access", element: <AiAccessPage /> },
-          { path: "autonomy", element: <AutonomyPage /> },
-          { path: "activity", element: <ActivityPage /> },
+          { path: "ai-access", element: <Navigate to="/home/playbook#assistants" replace /> },
+          { path: "ask", element: <Navigate to="/home/wingz" replace /> },
+          { path: "learned", element: <Navigate to="/home/playbook#rules" replace /> },
+          { path: "autonomy", element: <Navigate to="/home/playbook#autonomy" replace /> },
+          { path: "activity", element: <Navigate to="/home/playbook#log" replace /> },
+          { path: "notifications", element: <Navigate to="/home/playbook#reach" replace /> },
           { path: "agents", element: <WingzAgentsPage /> },
           { path: "workflows", element: <WingzWorkflowsPage /> },
           { path: "workflows/:id", element: <WingzWorkflowEditorPage /> },
