@@ -23,6 +23,10 @@ const FLOWS: [string, string, string, string, string][] = [
   ["11", "Wingz on a product page", "/web-experiment", "The strip shows decisions waiting for this product inline, plus Ask Wingz with the page as context.", "1 tap"],
   ["12", "Website overlay", "/insights/website-overlay", "Click an element for its story and ask about it in place.", "—"],
   ["13", "AI agent visitors", "/insights/ai-agents", "Create fix task → Demo: the fix ships → readiness 4 of 5.", "1 tap"],
+  ["14", "Personal menu", "/home/wingz", "Rail: Home, Ask Wingz, your shortcuts, then All products by product name. Settings at the bottom. ⌘K finds any page.", "—"],
+  ["15", "View as each persona", "/home/wingz", "Use View as on Home: menu shortcuts, numbers, feed cards, Ask suggestions and detail level all change.", "1 tap"],
+  ["16", "Change your view", "/home/your-view", "Reorder or remove shortcuts and numbers, pick summary or full detail, switch to the classic menu to compare.", "—"],
+  ["17", "Wingz suggests a shortcut", "/insights/funnel-reports", "Open a page 3 times; Home offers to add it to your shortcuts. Wingz never moves menu items by itself.", "1 tap"],
 ];
 
 const CHANGES: [string, string][] = [

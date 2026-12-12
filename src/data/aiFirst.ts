@@ -17,6 +17,13 @@ export const PEOPLE: Record<string, Person> = {
   rahul: { id: "rahul", name: "Rahul M.", role: "Member · owns search", initials: "RM" },
   arjun: { id: "arjun", name: "Arjun M.", role: "Owner · second approver", initials: "AM" },
   kabir: { id: "kabir", name: "Kabir N.", role: "Engineering · checkout squad", initials: "KN" },
+  maya: { id: "maya", name: "Maya R.", role: "CRO lead", initials: "MR" },
+  daniel: { id: "daniel", name: "Daniel K.", role: "UX lead", initials: "DK" },
+  ananya: { id: "ananya", name: "Ananya R.", role: "Product manager", initials: "AR" },
+  lukas: { id: "lukas", name: "Lukas B.", role: "Analytics lead", initials: "LB" },
+  sofia: { id: "sofia", name: "Sofia M.", role: "Head of ecommerce", initials: "SM" },
+  raj: { id: "raj", name: "Raj N.", role: "Engineering lead", initials: "RN" },
+  chloe: { id: "chloe", name: "Chloe L.", role: "Founder", initials: "CL" },
 };
 export const personName = (id: string) => (id === "wingz" ? "Wingz" : PEOPLE[id]?.name ?? id);
 
@@ -59,11 +66,27 @@ export type Step = {
   undo?: boolean;
   history?: string;
   evidence?: Evidence;
+  chart?: Chart;
+};
+
+/** Small chart on a feed card: the picture comes first, words second. */
+export type Chart = {
+  kind: "line" | "bars";
+  values: number[];
+  /** Bars: which bar to colour (defaults to the last). */
+  highlight?: number;
+  /** Line: index where something happened (release, launch). */
+  marker?: { at: number; label: string };
+  /** Bars: one label per bar. */
+  labels?: string[];
+  caption: string;
+  tone?: "bad" | "good" | "neutral";
 };
 
 export type Item = {
   id: string;
-  kind: "Bug" | "Test" | "Question" | "Survey" | "Result" | "Wingz acted";
+  chart?: Chart;
+  kind: "Bug" | "Test" | "Question" | "Survey" | "Result" | "Wingz acted" | "Data" | "Evidence" | "Rollout" | "Message";
   area: string;
   owner: string;
   impact?: string;
@@ -81,6 +104,7 @@ const estimated = (sources: string[], asOf: string): Evidence => ({ kind: "Estim
 export const ITEMS: Item[] = [
   {
     id: "safari",
+    chart: { kind: "line", values: [2.3, 2.2, 2.3, 2.3, 2.2, 0.5, 0.4, 0.4], marker: { at: 5, label: "Release 4.13" }, caption: "Safari 17 purchase conversion, today", tone: "bad" },
     kind: "Bug",
     area: "Checkout",
     owner: "priya",
@@ -156,6 +180,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "sizes",
+    chart: { kind: "line", values: [9.2, 9.1, 9.2, 9.0, 8.6, 8.5, 8.5, 8.4], marker: { at: 4, label: "New size picker" }, caption: "Mobile add-to-cart on product pages, %", tone: "bad" },
     kind: "Test",
     area: "Product pages",
     owner: "meera",
@@ -230,6 +255,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "uae",
+    chart: { kind: "bars", values: [22, 41], labels: ["Before 1 Dec", "Since 1 Dec"], caption: "UAE exits at the shipping step, %", tone: "bad" },
     kind: "Survey",
     area: "Checkout · UAE",
     owner: "priya",
@@ -264,6 +290,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "search",
+    chart: { kind: "bars", values: [91, 9], labels: ["Found results", "Nothing found"], caption: "Searches this week, %", tone: "neutral" },
     kind: "Test",
     area: "Search",
     owner: "rahul",
@@ -299,6 +326,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "coupons",
+    chart: { kind: "line", values: [3.1, 3.0, 3.2, 3.6, 3.8, 3.9, 3.9, 4.0], marker: { at: 3, label: "Rolled out" }, caption: "Mobile checkout completion, %", tone: "good" },
     kind: "Result",
     area: "Checkout",
     owner: "priya",
@@ -309,6 +337,185 @@ export const ITEMS: Item[] = [
         body: "+₹1.5L a week measured. Closed on 5 Dec after a 14-day watch.",
         evidence: measured(["A/B test", "Analytics"], "5 Dec"),
       },
+    ],
+  },
+/* ---- Persona-specific items (shown by each persona's feed) ---- */
+  {
+    id: "booking-form",
+    kind: "Evidence",
+    area: "Booking form · mobile",
+    owner: "daniel",
+    impact: "−₹70K / week",
+    chart: { kind: "line", values: [880, 900, 870, 920, 1010, 1180, 1240, 1240], marker: { at: 4, label: "Date picker change" }, caption: "Rage clicks on the booking form, per day", tone: "bad" },
+    why: [
+      { source: "Recordings", text: "412 sessions retype the date field 3 or more times" },
+      { source: "Heatmap", text: "Taps cluster on the calendar's month arrows, which are 18px wide" },
+    ],
+    steps: [
+      {
+        state: "needs",
+        headline: "People retype the date on the mobile booking form",
+        body: "Rage clicks rose 34% after the date picker changed. I clipped the 3 clearest recordings with notes.",
+        question: "Share the clips with the team?",
+        options: [
+          { label: "Share in #ux-research", primary: true, next: 1, log: "Shared 3 annotated clips in #ux-research" },
+          { label: "Not now", next: "dismiss" },
+        ],
+        evidence: measured(["Recordings", "Heatmap"], "Today, 8:50 AM"),
+      },
+      { state: "done", headline: "Clips shared in #ux-research", body: "Meera and Kabir have seen them. I'll tell you if a test is drafted from them.", history: "You shared the clips" },
+    ],
+  },
+  {
+    id: "onboarding-v2",
+    kind: "Rollout",
+    area: "Onboarding",
+    owner: "ananya",
+    impact: "+4.1% activation",
+    chart: { kind: "bars", values: [37.2, 41.3], labels: ["Without v2", "With v2"], caption: "7-day activation, %", tone: "good" },
+    steps: [
+      {
+        state: "needs",
+        headline: "Onboarding v2 lifts activation by 4.1% at 25% rollout",
+        body: "Measured against users without it for 12 days; errors and support tickets are flat. Ready for the next step.",
+        question: "Move it to 50%?",
+        options: [
+          { label: "Roll out to 50%", primary: true, next: 1, log: "Moved onboarding v2 to 50%" },
+          { label: "Roll out to everyone", next: 1, log: "Rolled out onboarding v2 to everyone" },
+          { label: "Not now", next: "dismiss" },
+        ],
+        evidence: measured(["Feature experiment, 18,400 users"], "Today, 9:00 AM"),
+      },
+      { state: "onit", headline: "Onboarding v2 at 50% · watching for 7 days", body: "I'll roll it back myself if errors pass 1%.", history: "You moved it to 50%" },
+    ],
+  },
+  {
+    id: "flag-errors",
+    kind: "Bug",
+    area: "Feature flag · new-checkout-api",
+    owner: "raj",
+    impact: "3.1% errors",
+    chart: { kind: "line", values: [0.8, 0.7, 0.9, 0.8, 2.4, 2.9, 3.1, 3.1], marker: { at: 4, label: "Moved to 25%" }, caption: "Error rate on new-checkout-api, %", tone: "bad" },
+    why: [
+      { source: "Logs", text: "Timeouts from the payments service, only on the new API path" },
+      { source: "Audit log", text: "Kabir N. moved the flag from 10% to 25% yesterday at 6:10 PM" },
+    ],
+    steps: [
+      {
+        state: "needs",
+        headline: "new-checkout-api errors tripled after moving to 25%",
+        body: "Errors are 3.1% against a normal of under 1%. Rolling back to 10% is instant and keeps the test running.",
+        question: "Roll back to 10%?",
+        options: [
+          { label: "Roll back to 10%", primary: true, next: 1, log: "Rolled new-checkout-api back to 10%" },
+          { label: "Turn it off", next: 1, log: "Turned new-checkout-api off" },
+          { label: "Keep at 25%", next: "dismiss" },
+        ],
+        evidence: measured(["Logs", "Audit log"], "Today, 9:20 AM"),
+      },
+      { state: "done", headline: "Rolled back · errors are back under 1%", body: "I've told Kabir and attached the timeouts.", history: "You rolled it back" },
+    ],
+  },
+  {
+    id: "ga4-gap",
+    kind: "Data",
+    area: "Data quality",
+    owner: "lukas",
+    impact: "+6.2% vs GA4",
+    chart: { kind: "line", values: [0.4, 0.6, 0.3, 0.8, 3.9, 5.8, 6.2, 6.2], marker: { at: 4, label: "Consent banner update" }, caption: "Wingify purchases above GA4, %", tone: "bad" },
+    why: [
+      { source: "Events", text: "Purchase events arrive twice on 6% of orders since 2 Dec" },
+      { source: "Release calendar", text: "The consent banner was updated on 2 Dec" },
+    ],
+    steps: [
+      {
+        state: "needs",
+        headline: "Wingify counts 6.2% more purchases than GA4 since 2 Dec",
+        body: "The new consent banner fires the purchase event twice when people accept late. Test results since then are not affected (deduplicated), but reports are.",
+        question: "Send the fix to Kabir and mark reports since 2 Dec?",
+        options: [
+          { label: "Send fix and mark reports", primary: true, next: 1, log: "Sent the double-count fix to Kabir; reports since 2 Dec are marked" },
+          { label: "Show me the orders", next: "dismiss" },
+        ],
+        evidence: measured(["Events", "GA4"], "Today, 7:00 AM"),
+      },
+      { state: "onit", headline: "Fix sent · reports since 2 Dec are marked", body: "I'll compare with GA4 daily and close this when the gap is under 1%.", history: "You sent the fix" },
+    ],
+  },
+  {
+    id: "zero-results",
+    kind: "Test",
+    area: "Site search",
+    owner: "sofia",
+    impact: "−₹60K / week",
+    chart: { kind: "bars", values: [412, 268, 190, 151], labels: ["kurta set", "block heels", "co-ord", "linen pants"], caption: "Searches with no results this week", tone: "bad", highlight: 0 },
+    steps: [
+      {
+        state: "needs",
+        headline: "9% of searches find nothing",
+        body: "I matched the top 40 to products you sell (\"kurta set\" → Kurta sets, \"co-ord\" → Co-ord sets) as synonyms. They go live in Search right away and can be removed any time.",
+        question: "Add the 40 synonyms?",
+        options: [
+          { label: "Add synonyms", primary: true, next: 1, log: "Added 40 search synonyms Wingz drafted" },
+          { label: "Review the list first", next: "dismiss" },
+        ],
+      },
+      { state: "done", headline: "Synonyms are live", body: "Searches with no results dropped from 9% to 3% in the first hour.", history: "You added the synonyms" },
+    ],
+  },
+  {
+    id: "sale-schedule",
+    kind: "Rollout",
+    area: "Merchandising",
+    owner: "sofia",
+    steps: [
+      {
+        state: "onit",
+        headline: "Sale-weekend merchandising goes live Friday at midnight",
+        body: "Sale items boosted on listings and in search; full-price new arrivals stay pinned on the home page. I'll check stock every hour.",
+        demo: { label: "Friday midnight", next: 1, log: "Sale-weekend merchandising went live" },
+      },
+      { state: "done", headline: "Sale weekend is live", body: "All 6 rules switched on at 00:00. Two low-stock items were swapped out.", history: "Went live on schedule" },
+    ],
+  },
+  {
+    id: "cart-flow",
+    kind: "Message",
+    area: "Abandoned cart",
+    owner: "chloe",
+    impact: "+₹42K this week",
+    chart: { kind: "bars", values: [9, 14, 11, 18, 22, 26, 42], labels: ["W1", "W2", "W3", "W4", "W5", "W6", "W7"], caption: "Revenue from the abandoned-cart message, ₹K", tone: "good" },
+    steps: [
+      {
+        state: "needs",
+        headline: "Your abandoned-cart message brought back ₹42,000 this week",
+        body: "It goes out by push today. Shoppers who opted into SMS would get it too.",
+        question: "Send it by SMS as well?",
+        options: [
+          { label: "Add SMS", primary: true, next: 1, log: "Added SMS to the abandoned-cart message" },
+          { label: "Not now", next: "dismiss" },
+        ],
+      },
+      { state: "done", headline: "Abandoned-cart message now goes by push and SMS", body: "I'll show you revenue for each channel next week.", history: "You added SMS" },
+    ],
+  },
+  {
+    id: "store-ready",
+    kind: "Message",
+    area: "Weekend sale",
+    owner: "chloe",
+    steps: [
+      {
+        state: "needs",
+        headline: "Your weekend-sale message is drafted",
+        body: "Wingz wrote it from your sale banner and picked Saturday 10 AM, when your shoppers open messages most.",
+        question: "Schedule it?",
+        options: [
+          { label: "Schedule for Saturday", primary: true, next: 1, log: "Scheduled the weekend-sale message" },
+          { label: "Not now", next: "dismiss" },
+        ],
+      },
+      { state: "onit", headline: "Weekend-sale message scheduled for Saturday 10 AM", body: "You can change or cancel it until then.", history: "You scheduled it" },
     ],
   },
 ];
@@ -336,6 +543,61 @@ export const CHAT: { q: string; a: string; evidence?: Evidence; pin?: string; li
     q: "Which page loses the most money on mobile?",
     a: "Product pages: the size picker costs about ₹1.2L a week on mobile. It's waiting for you on Home as a test ready to launch.",
     link: ["Open the website overlay", "/insights/website-overlay"],
+  },
+  {
+    q: "Which running test is closest to a result?",
+    a: "The size-label test on mobile product pages: 4 days left, currently +8.9% with 91% confidence. The other two need about two more weeks.",
+    evidence: measured(["A/B tests"], "Today, 9:00 AM"),
+    pin: "Size-label test progress",
+  },
+  {
+    q: "Where are people rage-clicking this week?",
+    a: "Mostly the mobile booking form's date picker (1,240 rage clicks, +34%), then the size picker on product pages. I clipped the 3 clearest booking-form sessions; they're on Home.",
+    link: ["Open heatmaps", "/insights/heatmaps"],
+  },
+  {
+    q: "Did onboarding v2 move activation?",
+    a: "Yes. 7-day activation is 41.3% with v2 against 37.2% without, over 12 days and 18,400 users. Errors and support tickets are flat.",
+    evidence: measured(["Feature experiment"], "Today, 9:00 AM"),
+    pin: "Activation with onboarding v2",
+  },
+  {
+    q: "Why does Wingify differ from GA4?",
+    a: "Since 2 Dec the consent banner fires the purchase event twice when people accept late: 6% of orders. Before that the two were within ±1%. Test results are deduplicated, so only reports are affected.",
+    evidence: measured(["Events", "GA4"], "Today, 7:00 AM"),
+    pin: "Purchases vs GA4",
+  },
+  {
+    q: "How was the size-label test measured?",
+    a: "Primary metric: purchase conversion (orders ÷ visitors who saw a product page on mobile). Guardrail: average order value. 50/50 split, AI agents excluded, Bayesian with a 95% threshold.",
+  },
+  {
+    q: "Which searches return nothing?",
+    a: "\"kurta set\" (412 a week), \"block heels\" (268), \"co-ord\" (190) and \"linen pants\" (151) lead. All four match products you sell; synonyms are ready on Home.",
+    pin: "Searches with no results",
+  },
+  {
+    q: "What did recommendations earn last season?",
+    a: "₹74L over the summer season, 11% of online revenue. \"Complete the look\" on product pages earned the most.",
+    link: ["Open recommendation reporting", "/commerce/recommendation/reporting"],
+  },
+  {
+    q: "What changed in production this week?",
+    a: "12 changes: release 4.13 (and fix 4.13.1), 4 flag changes including new-checkout-api to 25%, and 6 tests started or stopped. The flag change is the only one with a problem.",
+    link: ["Open the audit log", "/settings/accounts/activity-timeline"],
+  },
+  {
+    q: "Who changed new-checkout-api yesterday?",
+    a: "Kabir N. moved it from 10% to 25% at 6:10 PM. Errors started climbing about 20 minutes later.",
+  },
+  {
+    q: "How much did my messages earn this month?",
+    a: "₹1.2L: ₹84K from the abandoned-cart message and ₹36K from two campaigns. That's 9% of your store's revenue.",
+    pin: "Revenue from messages",
+  },
+  {
+    q: "What should I send for the weekend sale?",
+    a: "A short message on Saturday at 10 AM, when your shoppers open messages most. I've drafted one from your sale banner; it's on Home.",
   },
 ];
 

@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { ITEMS, itemById, type Item, type Option, type Step } from "@/data/aiFirst";
 import { useAiFirstStore } from "@/store/aiFirst";
+import { useResolvedView } from "@/store/personalization";
 
 export type LiveItem = { item: Item; step: Step; index: number; undone: boolean };
 
@@ -20,6 +21,13 @@ export function useLiveItems(): LiveItem[] {
       }),
     [stepMap, undone, chatgptDraft]
   );
+}
+
+/** Items on this person's Home, in their persona's priority order. */
+export function useFeedItems(): LiveItem[] {
+  const all = useLiveItems();
+  const feed = useResolvedView().persona.feed;
+  return useMemo(() => feed.flatMap((id) => all.filter((l) => l.item.id === id)), [all, feed]);
 }
 
 export function useLiveItem(id: string): LiveItem | null {

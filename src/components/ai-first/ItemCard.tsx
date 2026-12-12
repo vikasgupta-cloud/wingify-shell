@@ -12,6 +12,8 @@ import { personName } from "@/data/aiFirst";
 import { useAiFirstStore } from "@/store/aiFirst";
 import { useItemActions, type LiveItem } from "./items";
 import { EvidenceFooter, ItemLink, PersonChip, StateBadge } from "./parts";
+import { MiniChart } from "./MiniChart";
+import { useResolvedView } from "@/store/personalization";
 
 const EMPTY: { who: string; when: string; text: string }[] = [];
 
@@ -20,6 +22,8 @@ export function ItemCard({ live, defaultOpen = false, compact = false }: { live:
   const [open, setOpen] = useState(defaultOpen);
   const actions = useItemActions();
   const needs = step.state === "needs";
+  const summary = useResolvedView().detail.value === "summary";
+  const chart = step.chart ?? item.chart;
 
   if (undone) {
     return (
@@ -57,7 +61,8 @@ export function ItemCard({ live, defaultOpen = false, compact = false }: { live:
           <button type="button" onClick={() => setOpen(!open)} className="block text-left">
             <h3 className="text-base font-semibold text-foreground">{step.headline}</h3>
           </button>
-          {(!compact || open) && <p className="text-sm text-muted-foreground">{step.body}</p>}
+          {chart && (!compact || open) && <MiniChart chart={chart} className="max-w-xl" />}
+          {((!compact && !summary) || open) && <p className="text-sm text-muted-foreground">{step.body}</p>}
 
           {needs && step.options && (
             <div className="flex flex-wrap items-center gap-2 pt-1">

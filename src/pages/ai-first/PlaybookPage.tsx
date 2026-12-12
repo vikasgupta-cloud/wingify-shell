@@ -25,7 +25,7 @@ const SECTIONS: [string, string][] = [
 
 export default function PlaybookPage() {
   return (
-    <AiPage title="Playbook" subtitle="What Wingz works from. Change anything here and Wingz uses it from the next decision.">
+    <AiPage title="Wingz settings" subtitle="What Wingz works from: your goal, your business, what it has learned and what it may do on its own.">
       <nav className="flex flex-wrap gap-2" aria-label="Playbook sections">
         {SECTIONS.map(([id, label]) => (
           <Button key={id} size="sm" variant="ghost" asChild>
