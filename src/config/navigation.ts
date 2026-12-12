@@ -194,6 +194,8 @@ export type NavItem = {
   activeIcon?: LucideIcon;
   group: 1 | 2 | 3;
   pinnable?: boolean;
+  /** Personal menu: a page shortcut on the rail (not a whole product). */
+  shortcut?: boolean;
   /** Rendered as a circular avatar with these initials instead of the icon. */
   initials?: string;
   /** Tooltip only: no navigation on click, no sub-nav flyout on hover. */
@@ -293,7 +295,8 @@ export const NAV: NavItem[] = [
   { label: "Home", path: "/home", icon: Home, group: 1, sections: [
     { items: [
       { label: "Wingz", path: "/home/wingz", icon: Sparkles, hideCreate: true },
-      { label: "Playbook", path: "/home/playbook", icon: BookOpen, hideCreate: true },
+      { label: "Wingz settings", path: "/home/playbook", icon: BookOpen, hideCreate: true },
+      { label: "Your view", path: "/home/your-view", icon: SlidersHorizontal, hideCreate: true },
     ]},
     { heading: "Overview", items: [
       { label: "Dashboard", path: "/home/dashboard", icon: LayoutGrid, hideCreate: true },

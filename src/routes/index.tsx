@@ -29,6 +29,7 @@ import StartPageRedirect from "../pages/ai-first/StartPageRedirect";
 import WingzHomePage from "../pages/ai-first/WingzHomePage";
 import PlaybookPage from "../pages/ai-first/PlaybookPage";
 import ItemPage from "../pages/ai-first/ItemPage";
+import YourViewPage from "../pages/ai-first/YourViewPage";
 import WelcomePage from "../pages/ai-first/WelcomePage";
 import { ChatgptMockPage, SlackMockPage } from "../pages/ai-first/OutsidePages";
 import { EdgeStatesPage, PrototypeGuidePage } from "../pages/ai-first/GuidePages";
@@ -145,6 +146,7 @@ function LegacyPathPrefixRedirect({
 const PAGES: Partial<Record<string, ComponentType>> = {
   "/home/wingz": WingzHomePage,
   "/home/playbook": PlaybookPage,
+  "/home/your-view": YourViewPage,
   "/insights/website-overlay": WebsiteOverlayPage,
   "/insights/ai-agents": AgentVisitorsPage,
   "/home/dashboard": DashboardPage,
